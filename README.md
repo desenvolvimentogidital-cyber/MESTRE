@@ -49,7 +49,7 @@ Abra http://localhost:3000.
 - O administrador real preenche nome/razão social, e-mail de contato e CNPJ (se houver) pela aba **Configurações**; esses dados aparecem publicamente nos documentos legais.
 
 
-Pagamentos e comissões foram intencionalmente adiados. Notificações push com o navegador fechado **não** estão configuradas, e o primeiro administrador precisa ser autorizado manualmente pelo proprietário do banco.
+Pagamentos e comissões foram intencionalmente adiados. Notificações push Web Push com o aplicativo fechado estão implementadas, mediante autorização do aparelho; entrega real deve ser homologada, e o primeiro administrador precisa ser autorizado manualmente pelo proprietário do banco.
 
 ## Administração — somente a conta autorizada
 - A primeira conta proprietária foi ativada; há **exatamente um** registro em `admin_members` e seu perfil tem `account_type='admin'`.
@@ -78,9 +78,15 @@ O código tem lint/build e verificações automatizadas de rotas. **Os testes co
 ## Instalação no Android
 Abra `https://mestre-rho.vercel.app/instalar` no Google Chrome e escolha **Instalar aplicativo** ou **Adicionar à tela inicial** no menu de três pontos. O ConectaServ terá um ícone e será aberto em uma janela sem a barra do navegador.
 
-O aplicativo instalado utiliza a versão online do mesmo domínio. Alterações aprovadas no GitHub `main` acionam o deploy configurado na Vercel, e os usuários recebem a versão atualizada ao abrir ou recarregar o aplicativo. **A conversa no ChatGPT, por si só, não publica nem altera o software**; só commits efetivamente publicados o fazem. Não há modo offline nem push com o aplicativo fechado nesta etapa.
+O aplicativo instalado utiliza a versão online do mesmo domínio. Alterações aprovadas no GitHub `main` acionam o deploy configurado na Vercel, e os usuários recebem a versão atualizada ao abrir ou recarregar o aplicativo. **A conversa no ChatGPT, por si só, não publica nem altera o software**; só commits efetivamente publicados o fazem. Não há modo offline. Web Push exige autorização e suporte do navegador.
 
 
+
+## Notificações Web Push
+- O usuário autoriza os avisos no aparelho; a preferência aparece no perfil.
+- O banco enfileira eventos existentes e o worker Supabase envia os avisos em ciclos de um minuto. As chaves privadas ficam no Vault.
+- O texto de mensagens privadas nunca aparece na notificação; tocar no aviso abre a área correspondente.
+- A homologação deve confirmar entrega real com o PWA fechado, recusa de permissão, desativação e saída da conta.
 
 ## Busca pública com contato protegido
 - `/profissionais`: visitantes sem conta podem pesquisar prestadores por especialidade, inclusive "pedreiro" em reformas, categoria e cidade.

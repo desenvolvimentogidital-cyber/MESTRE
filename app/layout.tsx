@@ -5,6 +5,7 @@ import "./mandafazer-refresh.css";
 import "./mandafazer-premium.css";
 import "./mandafazer-image-one.css";
 import "./mandafazer-install.css";
+import {PushSettings} from "@/components/push-settings";
 import {MandaFazerInstallProvider} from "@/components/mandafazer-install-provider";
 
 export const metadata: Metadata = {
@@ -34,6 +35,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "try{document.documentElement.dataset.theme=localStorage.getItem('conectaserv-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}"
       }}/>
     </head>
-    <body><MandaFazerInstallProvider>{children}</MandaFazerInstallProvider></body>
+    <body><MandaFazerInstallProvider>{children}<PushSettings automatic/></MandaFazerInstallProvider></body>
   </html>;
 }

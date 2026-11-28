@@ -54,7 +54,7 @@
 - Testar links, saída e recuperação de senha.
 
 ## Limites explícitos
-- Avisos são gerados pelo banco e consultados periodicamente no aplicativo. **Push no Android com o site fechado não está habilitado.**
+- Avisos são gerados pelo banco e consultados periodicamente no aplicativo. **Web Push no Android está implementado e precisa de teste real com autorização do aparelho.**
 - A conferência profissional é administrativa; não há integração oficial de KYC/documentos.
 - O antigo painel demonstrativo e o convite público de ativação estão **desativados**; a conta administrativa real é única e não aparece nos menus públicos.
 - Os testes de banco de dados de pedidos, contratação, chat, avaliação, denúncia, moderação e verificação passaram em transações revertidas. A autorização administrativa única está ativa; acompanhe as configurações de e-mail e o acesso real do proprietário.

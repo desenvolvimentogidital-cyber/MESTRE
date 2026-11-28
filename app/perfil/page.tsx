@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {PushSettings} from "@/components/push-settings";
 import {redirect} from "next/navigation";
 import {AppFrame,Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/server";
@@ -63,6 +64,7 @@ export default async function ProfilePage(){
       </div>
     </section>
 
+    <PushSettings/>
     <section className="mf-profile-group" aria-labelledby="mf-profile-help">
       <h2 id="mf-profile-help" className="mf-profile-group-title">Ajuda e suporte</h2>
       <div className="mf-profile-links">
