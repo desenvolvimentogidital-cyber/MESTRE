@@ -3,18 +3,20 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {AppFrame,Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/client";
+import {isDirectProfessionalSearch,resolveTradeCategory} from "@/lib/professional-search";
 
-type Category={id:string;name:string};
+type Category={id:string;name:string;slug:string};
 type Filter={query:string;category:string;city:string};
 type Pro={user_id:string;display_name:string;bio:string|null;city:string|null;state:string|null;years_experience:number|null;is_verified:boolean;average_rating:number;review_count:number;specialties:string[]|null};
 type Job={id:string;category_id:string;category_name:string;title:string;summary:string;city:string;state:string;budget_max:number|null;created_at:string};
 const price=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}).format(n);
 
-export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory="",initialCity=""}:{mode:"professionals"|"jobs";initialQuery?:string;initialCategory?:string;initialCity?:string;}){
+export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory="",initialCity="",initialSubmitted=false}:{mode:"professionals"|"jobs";initialQuery?:string;initialCategory?:string;initialCity?:string;}){
   const initial={query:initialQuery.slice(0,80),category:initialCategory,city:initialCity.slice(0,80)};
   const [draft,setDraft]=useState<Filter>(initial);
   const [filter,setFilter]=useState<Filter>(initial);
-  const [showFilters,setShowFilters]=useState(Boolean(initialQuery||initialCity)&&!initialCategory);
+  const [showFilters,setShowFilters]=useState(false);
+  const [submitted,setSubmitted]=useState(initialSubmitted);
   const [categories,setCategories]=useState<Category[]>([]);
   const [pros,setPros]=useState<Pro[]>([]);
   const [jobs,setJobs]=useState<Job[]>([]);
@@ -25,17 +27,18 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
   const proMode=mode==="professionals";
   const category=categories.find(item=>item.id===filter.category);
   const categoryView=proMode&&Boolean(filter.category);
+  const resultsView=proMode&&isDirectProfessionalSearch(filter.query,filter.category,filter.city,submitted);
 
   useEffect(()=>{
     // Next can keep this component mounted when only URL filters change.
     const next={query:initialQuery.slice(0,80),category:initialCategory,city:initialCity.slice(0,80)};
     setDraft(next);setFilter(next);setPage(0);
-    setShowFilters(Boolean(initialQuery||initialCity)&&!initialCategory);
-  },[initialQuery,initialCategory,initialCity]);
+    setShowFilters(false);setSubmitted(initialSubmitted);
+  },[initialQuery,initialCategory,initialCity,initialSubmitted]);
   useEffect(()=>{
     let active=true;
     const db=createClient();
-    void db.from("service_categories").select("id,name").eq("is_active",true).order("name")
+    void db.from("service_categories").select("id,name,slug").eq("is_active",true).order("name")
       .then(({data})=>{if(active)setCategories((data||[]) as Category[]);});
     return()=>{active=false;};
   },[]);
@@ -47,7 +50,8 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
       try{
         const db=createClient();
         // Category browsing must show ALL providers in that category, not match name or previous city.
-        const params={p_query:categoryView?"":filter.query,p_category_id:filter.category||null,p_city:categoryView?"":filter.city,p_limit:20,p_offset:page*20};
+        const resolved=proMode&&!filter.category?resolveTradeCategory(filter.query,categories):undefined;
+        const params={p_query:categoryView||resolved?"":filter.query,p_category_id:filter.category||resolved?.id||null,p_city:filter.city,p_limit:20,p_offset:page*20};
         if(proMode){
           const {data,error:searchError}=await db.rpc("search_professional_profiles",params);
           if(searchError)throw searchError;
@@ -69,20 +73,20 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
     }
     void load();
     return()=>{active=false;};
-  },[proMode,categoryView,filter,page]);
+  },[proMode,categoryView,filter,page,categories]);
   function submit(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();setPage(0);
+    e.preventDefault();setPage(0);setSubmitted(true);if(proMode)setShowFilters(false);
     setFilter({query:draft.query.trim().slice(0,80),category:draft.category,city:draft.city.trim().slice(0,80)});
   }
   function chooseCategory(id:string){
-    const next={query:"",category:id,city:""};
-    setDraft(next);setFilter(next);setPage(0);setShowFilters(false);
+    const next={query:"",category:id,city:draft.city};
+    setDraft(next);setFilter(next);setPage(0);setShowFilters(false);setSubmitted(true);
   }
-  function clear(){const empty={query:"",category:"",city:""};setDraft(empty);setPage(0);setFilter(empty);setShowFilters(false);}
+  function clear(){const empty={query:"",category:"",city:""};setDraft(empty);setPage(0);setFilter(empty);setShowFilters(false);setSubmitted(false);}
   function changeCategory(id:string){
-    const next={...draft,category:id,query:"",city:id?"":draft.city};
+    const next={...draft,category:id,query:"",city:draft.city};
     setDraft(next);setFilter(next);setPage(0);
-    if(proMode&&id)setShowFilters(false);
+    if(proMode&&id){setShowFilters(false);setSubmitted(true);}
   }
   const count=proMode?pros.length:jobs.length;
   const crossParams=new URLSearchParams();
@@ -92,11 +96,11 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
   const other=(proMode?"/oportunidades":"/profissionais")+(crossParams.size?"?"+crossParams.toString():"");
   return <AppFrame active="inicio" title={proMode?"Buscar profissionais":"Pedidos de serviço"}>
     {proMode&&<section className="mf-service-discovery" aria-label="Buscar profissionais por categoria">
-      {categoryView?<div className="mf-service-selected">
-        <button type="button" className="cs-small-link cs-text-button" onClick={clear}>← Escolher outra categoria</button>
-        <span className="cs-eyebrow">Categoria selecionada</span>
-        <h1>{category?category.name:"Profissionais da categoria"}</h1>
-        <p>Profissionais que trabalham com {category?category.name.toLocaleLowerCase("pt-BR"):"esta especialidade"}. Confira os perfis e converse diretamente com quem você escolher.</p>
+      {resultsView?<div className="mf-service-selected">
+        <button type="button" className="cs-small-link cs-text-button" onClick={clear}>← Nova pesquisa</button>
+        <span className="cs-eyebrow">Resultado da pesquisa</span>
+        <h1>{category?category.name:filter.query?"Profissionais: "+filter.query:filter.city?"Profissionais em "+filter.city:"Profissionais disponíveis"}</h1>
+        <p>Confira os profissionais cadastrados{filter.city?" em "+filter.city:""} e converse diretamente com quem você escolher.</p>
       </div>:<>
         <h2>Qual profissional você procura?</h2>
         <p>Toque em uma área para ver diretamente todos os profissionais cadastrados nela, sem digitar nomes.</p>
@@ -106,18 +110,18 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
           </button>)}
         </div>
       </>}
-      {!categoryView&&<button type="button" className="mf-service-filter-toggle"
+      {<button type="button" className="mf-service-filter-toggle"
         aria-expanded={showFilters} aria-controls="mf-service-advanced-filters"
         onClick={()=>setShowFilters(open=>!open)}>
-        <Icon name="search" size={16}/> {showFilters?"Ocultar pesquisa":"Pesquisar por nome ou cidade (opcional)"}
+        <Icon name="search" size={16}/> {showFilters?"Ocultar pesquisa":"Alterar pesquisa ou cidade"}
       </button>}
     </section>}
-    {(!proMode||(!categoryView&&showFilters))&&<div id="mf-service-advanced-filters">
+    {(!proMode||showFilters)&&<div id="mf-service-advanced-filters">
     {!proMode&&<><span className="cs-eyebrow">Pesquisa aberta, sem cadastro</span>
     <h1 className="cs-top-title" style={{marginTop:9}}>Veja quem precisa de um serviço</h1>
     <p className="cs-hint">Explore pedidos de clientes sem login. Para enviar um orçamento, entre ou crie sua conta.</p></>}
     <form className="cs-public-search" onSubmit={submit}>
-      {proMode&&<p className="cs-hint">Busca opcional: as categorias já mostram os resultados sem digitar um nome.</p>}
+      {proMode&&<p className="cs-hint">Pesquise por profissão, nome ou cidade.</p>}
       <label className="cs-search"><Icon name="search" size={19}/>
         <input aria-label="O que você procura?" maxLength={80}
           placeholder={proMode?"Ex.: pedreiro":"Ex.: pintura, reforma, instalação"}
@@ -136,9 +140,9 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
       </div>
     </form>
     </div>}
-    <div className="cs-public-switch"><strong>{proMode?"Procurando pedidos para atender?":"Procurando um profissional?"}</strong>
+    {(!proMode||!resultsView)&&<div className="cs-public-switch"><strong>{proMode?"Procurando pedidos para atender?":"Procurando um profissional?"}</strong>
       <Link href={other} className="cs-small-link">{proMode?"Ver pedidos de clientes":"Ver profissionais"} <Icon name="arrow" size={15}/></Link>
-    </div>
+    </div>}
     <div className="cs-section-head" id="mf-service-results">
       <h2 className="cs-section-title">{proMode?(category?"Profissionais de "+category.name:"Profissionais disponíveis"):"Pedidos publicados"}</h2>
       <span className="cs-hint">{count} exibido(s)</span>

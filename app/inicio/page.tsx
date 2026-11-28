@@ -5,6 +5,7 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {AppFrame,FeaturePhoto,Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/client";
+import {resolveTradeCategory} from "@/lib/professional-search";
 
 type Category={id:string;name:string;slug:string};
 type Professional={
@@ -107,8 +108,10 @@ export default function ExplorePage(){
   const requestLink=role==="provider"?"/oportunidades":role==="client"?"/cliente/novo":"/acesso?tipo=cliente&redirectTo=%2Fcliente%2Fnovo";
   function search(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
-    const destination="/profissionais?q="+encodeURIComponent(query.trim().slice(0,80))+
-      (city.trim()?"&cidade="+encodeURIComponent(city.trim().slice(0,80)):"");
+    const term=query.trim().slice(0,80);
+    const category=resolveTradeCategory(term,categories);
+    const destination="/profissionais?"+(category?"categoria="+encodeURIComponent(category.id):"q="+encodeURIComponent(term))+
+      (city.trim()?"&cidade="+encodeURIComponent(city.trim().slice(0,80)):"")+"&buscar=1";
     const normalized=city.trim().slice(0,80);
     setChosenCity(normalized);
     try{window.localStorage.setItem("mandafazer-city",normalized);}catch{}

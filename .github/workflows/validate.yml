@@ -28,6 +28,8 @@ jobs:
         run: node --no-warnings --experimental-strip-types scripts/test-password-breach.mjs
       - name: Auditar acoes e destinos dos controles
         run: node scripts/audit-ui-actions.mjs
+      - name: Testar pesquisa direta de profissionais
+        run: node --experimental-strip-types scripts/test-professional-search.mjs
       - name: Compilar aplicacao
         run: npm run build
       - name: Testar paginas publicas e protecao sem variaveis externas
@@ -284,9 +286,9 @@ jobs:
           provider_home=Path("app/prestador/page.tsx").read_text()
           provider_form=Path("components/provider-profile-form.tsx").read_text()
           assert 'href={"/profissionais?categoria="+encodeURIComponent(cat.id)}' in home
-          assert 'p_category_id:filter.category||null' in discovery
-          assert 'p_query:categoryView?"":filter.query' in discovery
-          assert 'p_city:categoryView?"":filter.city' in discovery
+          assert 'p_category_id:filter.category||resolved?.id||null' in discovery
+          assert 'p_query:categoryView||resolved?"":filter.query' in discovery
+          assert 'p_city:filter.city' in discovery
           assert '"Profissionais de "+category.name' in discovery
           assert 'serviceSuggestions' not in discovery
           assert 'selectedService' not in discovery
