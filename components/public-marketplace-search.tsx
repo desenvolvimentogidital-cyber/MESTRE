@@ -11,7 +11,7 @@ type Pro={user_id:string;display_name:string;bio:string|null;city:string|null;st
 type Job={id:string;category_id:string;category_name:string;title:string;summary:string;city:string;state:string;budget_max:number|null;created_at:string};
 const price=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}).format(n);
 
-export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory="",initialCity="",initialSubmitted=false}:{mode:"professionals"|"jobs";initialQuery?:string;initialCategory?:string;initialCity?:string;}){
+export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory="",initialCity="",initialSubmitted=false}:{mode:"professionals"|"jobs";initialQuery?:string;initialCategory?:string;initialCity?:string;initialSubmitted?:boolean;}){
   const initial={query:initialQuery.slice(0,80),category:initialCategory,city:initialCity.slice(0,80)};
   const [draft,setDraft]=useState<Filter>(initial);
   const [filter,setFilter]=useState<Filter>(initial);
