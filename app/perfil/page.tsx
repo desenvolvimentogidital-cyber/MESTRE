@@ -44,6 +44,13 @@ export default async function ProfilePage(){
       </div>
     </section>
 
+    {!client&&<section className="mf-profile-group" aria-labelledby="mf-profile-promotion">
+      <h2 id="mf-profile-promotion" className="mf-profile-group-title">Divulgação profissional</h2>
+      <div className="mf-profile-links">
+        <Link className="cs-menu-link" href="/prestador/divulgacao"><Icon name="bolt"/><span>Divulgar meu perfil</span><Icon name="chevron"/></Link>
+        <Link className="cs-menu-link" href="/prestador/divulgacao/campanhas"><Icon name="star"/><span>Minhas divulgações</span><Icon name="chevron"/></Link>
+      </div>
+    </section>}
     <section className="mf-profile-group" aria-labelledby="mf-profile-settings">
       <h2 id="mf-profile-settings" className="mf-profile-group-title">Conta e preferências</h2>
       <div className="mf-profile-links">
