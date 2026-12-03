@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
+import {trackPromotion} from "@/components/promotion-tracking";
 import {Icon} from "@/components/conectaserv-ui";
 
 export function ContactProfessional({providerId,autoStart=false}:{providerId:string;autoStart?:boolean}){
@@ -12,7 +13,7 @@ export function ContactProfessional({providerId,autoStart=false}:{providerId:str
  const once=useRef(false);
  async function start(){
    if(once.current)return;
-   once.current=true;setBusy(true);setError("");
+   once.current=true;setBusy(true);setError("");trackPromotion(providerId,"contact");
    try{
      const db=createClient();
      const {data:auth,error:authError}=await db.auth.getUser();
