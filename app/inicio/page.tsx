@@ -5,13 +5,14 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {AppFrame,FeaturePhoto,Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/client";
+import {PromotionImpression} from "@/components/promotion-tracking";
 import {resolveTradeCategory} from "@/lib/professional-search";
 
 type Category={id:string;name:string;slug:string};
 type Professional={
   user_id:string;display_name:string;bio:string|null;city:string|null;state:string|null;
   is_verified:boolean;average_rating:number|null;review_count:number|null;
-  years_experience:number|null;specialties:string[]|null;
+  years_experience:number|null;specialties:string[]|null;promotion_tier?:number;
 };
 type AccountType="guest"|"client"|"provider";
 type CategoryIcon="home"|"hammer"|"bolt"|"drop"|"wind"|"wrench"|"scissors"|"truck"|"leaf"|"sparkle"|"camera"|"layers";
@@ -84,9 +85,9 @@ export default function ExplorePage(){
       setLoadingPros(true);setProError("");
       try{
         const db=createClient();
-        const {data,error:requestError}=await db.rpc("search_professional_profiles",{
-          p_query:"",p_category_id:null,p_city:chosenCity,p_limit:12,p_offset:0,
-        });
+        const params={p_query:"",p_category_id:null,p_city:chosenCity,p_limit:12,p_offset:0};
+        const promoted=await db.rpc("search_promoted_professionals",{...params,p_home:true});
+        const {data,error:requestError}=promoted.error?await db.rpc("search_professional_profiles",params):promoted;
         if(requestError)throw requestError;
         if(active)setProfessionals((data||[]) as Professional[]);
       }catch{
@@ -220,9 +221,11 @@ export default function ExplorePage(){
         <div className="mf-v1-pro-grid">
           {professionals.slice(0,4).map(pro=><Link href={"/profissional/"+encodeURIComponent(pro.user_id)}
             key={pro.user_id} className="mf-v1-pro-card">
+            {Boolean(pro.promotion_tier)&&<PromotionImpression id={pro.user_id}/>}
             <span className="mf-v1-pro-avatar" aria-hidden="true"><Icon name="user" size={26}/></span>
             <span className="mf-v1-pro-data">
               <strong>{pro.display_name}</strong>
+              {Boolean(pro.promotion_tier)&&<small>Patrocinado</small>}
               <small>{pro.specialties?.slice(0,2).join(" · ")||[pro.city,pro.state].filter(Boolean).join(", ")||"Profissional cadastrado"}</small>
               <span className="mf-v1-pro-rating">
                 {Number(pro.review_count)>0?<><Icon name="star" size={14}/> {Number(pro.average_rating).toFixed(1)} ({pro.review_count} avaliações)</>:

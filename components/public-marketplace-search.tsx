@@ -3,11 +3,12 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {AppFrame,Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/client";
+import {PromotionImpression,trackPromotion} from "@/components/promotion-tracking";
 import {isDirectProfessionalSearch,resolveTradeCategory} from "@/lib/professional-search";
 
 type Category={id:string;name:string;slug:string};
 type Filter={query:string;category:string;city:string};
-type Pro={user_id:string;display_name:string;bio:string|null;city:string|null;state:string|null;years_experience:number|null;is_verified:boolean;average_rating:number;review_count:number;specialties:string[]|null};
+type Pro={user_id:string;display_name:string;bio:string|null;city:string|null;state:string|null;years_experience:number|null;is_verified:boolean;average_rating:number;review_count:number;specialties:string[]|null;promotion_tier?:number};
 type Job={id:string;category_id:string;category_name:string;title:string;summary:string;city:string;state:string;budget_max:number|null;created_at:string};
 const price=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}).format(n);
 
@@ -53,7 +54,8 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
         const resolved=proMode&&!filter.category?resolveTradeCategory(filter.query,categories):undefined;
         const params={p_query:categoryView||resolved?"":filter.query,p_category_id:filter.category||resolved?.id||null,p_city:filter.city,p_limit:20,p_offset:page*20};
         if(proMode){
-          const {data,error:searchError}=await db.rpc("search_professional_profiles",params);
+          const promoted=await db.rpc("search_promoted_professionals",{...params,p_home:false});
+          const {data,error:searchError}=promoted.error?await db.rpc("search_professional_profiles",params):promoted;
           if(searchError)throw searchError;
           if(!active)return;
           const rows=(data||[]) as Pro[];
@@ -154,8 +156,9 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
     </div>}
     <div className="cs-info-list">
       {proMode&&pros.map(p=><article className="cs-card cs-public-card" key={p.user_id}>
+        {Boolean(p.promotion_tier)&&<PromotionImpression id={p.user_id}/>}
         <div className="cs-public-head"><div className="cs-provider-face" aria-hidden="true">👷</div>
-          <div><h3>{p.display_name}</h3><p className="cs-hint"><Icon name="location" size={13}/> {[p.city,p.state].filter(Boolean).join(", ")||"Região a combinar"}</p>
+          <div>{Boolean(p.promotion_tier)&&<small className="cs-hint">Patrocinado</small>}<h3>{p.display_name}</h3><p className="cs-hint"><Icon name="location" size={13}/> {[p.city,p.state].filter(Boolean).join(", ")||"Região a combinar"}</p>
             {p.is_verified&&<span className="cs-chip"><Icon name="shield" size={13}/> Perfil conferido</span>}
           </div>
         </div>
@@ -164,7 +167,7 @@ export function PublicMarketplaceSearch({mode,initialQuery="",initialCategory=""
         <p className="cs-hint">{p.review_count>0?"⭐ "+Number(p.average_rating).toFixed(1)+" · "+p.review_count+" avaliações":"Ainda sem avaliações"}{p.years_experience!==null?" · "+p.years_experience+" anos de experiência":""}</p>
         <div className="cs-public-actions">
           <Link href={"/profissional/"+encodeURIComponent(p.user_id)} className="cs-button cs-button-outline">Ver perfil</Link>
-          <Link href={"/profissional/"+encodeURIComponent(p.user_id)+"?iniciar=1"} className="cs-button cs-button-orange"><Icon name="mail" size={16}/> Conversar</Link>
+          <Link href={"/profissional/"+encodeURIComponent(p.user_id)+"?iniciar=1"} className="cs-button cs-button-orange" onClick={()=>{if(p.promotion_tier)trackPromotion(p.user_id,"contact");}}><Icon name="mail" size={16}/> Conversar</Link>
         </div>
       </article>)}
       {!proMode&&jobs.map(job=><article className="cs-card cs-public-card" key={job.id}>

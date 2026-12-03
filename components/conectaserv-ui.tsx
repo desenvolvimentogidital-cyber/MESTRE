@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
+import {PartnerBanner} from "@/components/partner-banner";
 import {MessageUnreadBadge} from "@/components/message-unread-badge";
 import {createClient} from "@/lib/supabase/client";
 import { useEffect, useRef, useState } from "react";
@@ -168,6 +169,7 @@ export function AppFrame({children,active,title}:{
 }){
   return <main className="cs-app"><AppHeader title={title}/>
     <section className="cs-app-body">{children}</section>
+    {active==="inicio"&&<PartnerBanner/>}
     <footer className="mf-footer-legal" aria-label="Informações legais e contato">
       <Link href="/privacidade">Privacidade</Link>
       <Link href="/termos">Termos de Uso</Link>
