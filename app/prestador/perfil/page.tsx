@@ -25,6 +25,14 @@ export default async function ProviderProfilePage(){
     <Link href="/prestador" className="cs-small-link">← Voltar às oportunidades</Link>
     <div className="cs-section-head"><h1 className="cs-top-title">Apresente seu trabalho</h1></div>
     <p className="cs-hint">Informações que ajudam os clientes a conhecer você. Não publique endereço residencial ou documentos pessoais.</p>
+    <section className="cs-card" aria-label="Divulgação profissional" style={{padding:16,margin:"16px 0"}}>
+      <h2 className="cs-section-title">Divulgação profissional</h2>
+      <p className="cs-hint">Aumente a visibilidade do seu trabalho e acompanhe suas campanhas.</p>
+      <div style={{display:"grid",gap:10,marginTop:12}}>
+        <Link href="/prestador/divulgacao" className="cs-button cs-button-orange"><Icon name="bolt" size={18}/> Divulgar meu perfil</Link>
+        <Link href="/prestador/divulgacao/campanhas" className="cs-button cs-button-outline"><Icon name="star" size={18}/> Minhas divulgações</Link>
+      </div>
+    </section>
     <ProviderProfileForm userId={user.id} initial={data} categories={categories||[]} selectedCategoryIds={(selected||[]).map(item=>item.category_id)}/>
     <div className="cs-section-head"><h2 className="cs-section-title">Verificação profissional</h2></div>
     <VerificationRequestForm initial={verification||null} isVerified={data.is_verified}/>
