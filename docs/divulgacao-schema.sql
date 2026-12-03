@@ -43,7 +43,7 @@ create table public.promotion_events (
 );
 alter table public.promotion_events enable row level security;
 revoke all on public.promotion_events from anon,authenticated;
-grant select on public.promotion_events to authenticated;
+grant select(campaign_id,kind) on public.promotion_events to authenticated;
 create policy promotion_events_owner on public.promotion_events for select to authenticated using(exists(select 1 from public.promotion_campaigns c where c.id=campaign_id and c.provider_id=(select auth.uid())));
 create function public.my_promotion_metrics() returns table(campaign_id uuid,views bigint,clicks bigint) language sql stable security invoker set search_path='' as $$
  select e.campaign_id,count(*) filter(where e.kind='view'),count(*) filter(where e.kind='contact')
