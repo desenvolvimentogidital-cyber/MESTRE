@@ -74,6 +74,7 @@ export default async function ProviderPage(){
         Editar meu perfil <Icon name="arrow" size={16}/>
       </Link>
     </div>
+    <div className="cs-card" style={{padding:16,marginBottom:17}}><h3>Divulgue seu perfil</h3><p className="cs-hint">Amplie sua presença nas buscas e nos destaques.</p><Link href="/prestador/divulgacao" className="cs-button cs-button-orange">Conhecer pacotes</Link><Link href="/prestador/divulgacao/campanhas" className="cs-small-link" style={{marginTop:12}}>Minhas divulgações <Icon name="arrow" size={16}/></Link></div>
     <div className="cs-section-head"><h2 className="cs-section-title">Pedidos disponíveis</h2><Link href="/oportunidades" className="cs-small-link">Ver todos os pedidos <Icon name="arrow" size={16}/></Link></div>
     <p className="cs-hint">Aqui aparecem pedidos das suas categorias. A busca pública mostra todos os pedidos publicados.</p>
     {!canServe && <div className="cs-empty"><Icon name="briefcase"/><h2>{provider.is_suspended?"Perfil suspenso":"Perfil pausado"}</h2><p>{provider.is_suspended?"Sua conta profissional foi suspensa pela moderação. Você não pode atender novos pedidos até a revisão administrativa.":"Ative seu perfil para visualizar oportunidades e participar dos orçamentos."}</p><Link href="/prestador/perfil" className="cs-button cs-button-primary">Ativar meu perfil</Link></div>}
