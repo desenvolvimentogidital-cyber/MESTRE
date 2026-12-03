@@ -79,6 +79,22 @@ export function ThemeSwitch() {
 function HeaderMenu(){
   const menu=useRef<HTMLDetailsElement>(null);
   const pathname=usePathname();
+  const [isProvider,setIsProvider]=useState(false);
+  useEffect(()=>{
+    let live=true;
+    const db=createClient();
+    async function resolveProvider(){
+      try{
+        const {data:{user}}=await db.auth.getUser();
+        if(!live)return;
+        if(!user){setIsProvider(false);return;}
+        const {data:profile}=await db.from("profiles").select("account_type").eq("id",user.id).maybeSingle();
+        if(live)setIsProvider(profile?.account_type==="provider");
+      }catch{if(live)setIsProvider(false);}
+    }
+    void resolveProvider();
+    return()=>{live=false;};
+  },[pathname]);
   useEffect(()=>{if(menu.current)menu.current.open=false;},[pathname]);
   return <details ref={menu} className="mf-v1-header-menu" onKeyDown={e=>{if(e.key==="Escape"&&menu.current){menu.current.open=false;menu.current.querySelector("summary")?.focus();}}}>
     <summary aria-label="Abrir menu do aplicativo" title="Menu"><Icon name="menu" size={23}/></summary>
@@ -87,10 +103,15 @@ function HeaderMenu(){
       <Link href="/profissionais"><Icon name="search" size={17}/> Encontrar profissionais</Link>
       <Link href="/oportunidades"><Icon name="briefcase" size={17}/> Pedidos publicados</Link>
       <Link href="/painel"><Icon name="layers" size={17}/> Meu painel</Link>
+      {isProvider&&<>
+        <Link href="/prestador/divulgacao"><Icon name="bolt" size={17}/> Divulgar meu perfil</Link>
+        <Link href="/prestador/divulgacao/campanhas"><Icon name="star" size={17}/> Minhas divulgações</Link>
+      </>}
       <Link href="/propostas"><Icon name="layers" size={17}/> Propostas</Link>
       <Link href="/conversas"><Icon name="mail" size={17}/> Minhas conversas</Link>
       <Link href="/perfil"><Icon name="user" size={17}/> Minha conta</Link>
       <Link href="/instalar"><Icon name="download" size={17}/> Instalar aplicativo</Link>
+      <Link href="/anunciar"><Icon name="briefcase" size={17}/> Anuncie sua empresa</Link>
       <Link href="/suporte"><Icon name="mail" size={17}/> Ajuda e suporte</Link>
       <Link href="/privacidade"><Icon name="shield" size={17}/> Privacidade</Link>
     </nav>
@@ -150,8 +171,8 @@ export function BottomNav({active}:{active:NavSection}){
     {tabs.map(tab=>{
       const selected=pathname===tab.href || (!pathname&&active===tab.id) ||
         (tab.href==="/cliente"&&pathname?.startsWith("/cliente/")) ||
-        (tab.href==="/prestador"&&pathname?.startsWith("/prestador/")&&!pathname?.startsWith("/prestador/perfil")) ||
-        (tab.href==="/perfil"&&pathname==="/prestador/perfil");
+        (tab.href==="/prestador"&&pathname?.startsWith("/prestador/")&&!pathname?.startsWith("/prestador/perfil")&&!pathname?.startsWith("/prestador/divulgacao")) ||
+        (tab.href==="/perfil"&&(pathname==="/prestador/perfil"||pathname?.startsWith("/prestador/divulgacao")));
       return <Link key={tab.id} href={tab.href}
         className={"cs-tab"+(selected?" active":"")}
         aria-current={selected?"page":undefined}>
