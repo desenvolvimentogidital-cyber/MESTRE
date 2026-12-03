@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {AdminWorkspace} from "@/components/admin-workspace";
 import {Icon} from "@/components/conectaserv-ui";
 import {createClient} from "@/lib/supabase/server";
@@ -48,6 +49,7 @@ export default async function PrivateAdminPage(){
         <span>Fila de análise</span>
         <small>Dados acessíveis somente a contas autorizadas</small>
       </div>
+      <Link href="/admin/divulgacao" className="cs-button cs-button-orange" style={{marginBottom:16}}>Gerenciar divulgação e publicidade</Link>
       <AdminWorkspace/>
     </div>
     <footer className="mf-admin-footer">MandaFazer · Central administrativa reservada</footer>
