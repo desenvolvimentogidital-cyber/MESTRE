@@ -139,8 +139,7 @@ where pp.is_active=true and pp.is_suspended=false
 order by coalesce(pc_active.tier,0) desc, case when pc_active.tier>0 then md5(pp.user_id::text || current_date::text) end, pp.is_verified desc,pp.review_count desc,pp.average_rating desc,pp.created_at desc,pp.user_id
 limit least(greatest(coalesce(p_limit,20),1),50)
 offset least(greatest(coalesce(p_offset,0),0),100000);
-$function$
-
+$function$;
 revoke all on function public.search_promoted_professionals(text,uuid,text,integer,integer,boolean) from public;
 grant execute on function public.search_promoted_professionals(text,uuid,text,integer,integer,boolean) to anon,authenticated;
 commit;
