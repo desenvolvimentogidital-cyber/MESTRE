@@ -11,6 +11,7 @@ export function PartnerBanner(){
     void createClient().rpc("active_partner_banners").then(({data})=>{if(live)setBanners((data||[]) as Banner[]);});
     return()=>{live=false;};
   },[]);
+  useEffect(()=>{if(banners.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=window.setInterval(()=>setIndex(i=>i+1),15000);return()=>window.clearInterval(timer);},[banners.length]);
   if(!banners.length)return <div style={{textAlign:"center",padding:"8px 0"}}><Link className="cs-small-link" href="/anunciar">Anuncie sua empresa</Link></div>;
   const b=banners[index%banners.length];
   return <aside aria-label="Publicidade" className="cs-card" style={{margin:"12px 14px",padding:12,display:"flex",gap:8,alignItems:"center"}}>
