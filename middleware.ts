@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   if(request.nextUrl.pathname==="/api/auth/registrar" || request.nextUrl.pathname==="/acesso")return response;
   // The administrative sign-in page is separate from public registration.
   const adminAccess=request.nextUrl.pathname==="/acesso/admin" || request.nextUrl.pathname==="/acesso/admin/";
-  const adminPath=/^\/admin(?:\/|$)/.test(request.nextUrl.pathname);
+  const adminPath=request.nextUrl.pathname==="/admin" || request.nextUrl.pathname.startsWith("/admin/");
   function privateHeaders(res:NextResponse){
     res.headers.set("Cache-Control","private, no-store");
     res.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
