@@ -6,34 +6,25 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   // Cadastro e login nunca devem aguardar uma sessão existente para abrir.
   if(request.nextUrl.pathname==="/api/auth/registrar" || request.nextUrl.pathname==="/acesso")return response;
-  // /admin is deliberately public only for its *login gate*. The server page
-  // verifies a real Supabase user AND an admin_members row before data is fetched.
-  // Never redirect this private login to the marketplace's /acesso page.
-  // Only the isolated, mock-only admin demo is publicly reachable.
-  // It does not query Supabase or grant admin membership.
-  // Owner activation is publicly reachable, but only the signed-in,
-  // one-time invite RPC can grant the first real admin membership.
-  if(request.nextUrl.pathname==="/admin/ativar" || request.nextUrl.pathname==="/admin/ativar/"){
-    response.headers.set("Cache-Control","private, no-store");
-    response.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
-    return response;
+  // The administrative sign-in page is separate from public registration.
+  const adminAccess=request.nextUrl.pathname==="/acesso/admin" || request.nextUrl.pathname==="/acesso/admin/";
+  const adminPath=request.nextUrl.pathname==="/admin" || request.nextUrl.pathname.startsWith("/admin/");
+  function privateHeaders(res:NextResponse){
+    res.headers.set("Cache-Control","private, no-store");
+    res.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
+    return res;
   }
-  if(request.nextUrl.pathname==="/admin/teste" || request.nextUrl.pathname==="/admin/teste/"){
-    response.headers.set("Cache-Control","private, no-store");
-    response.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
-    return response;
-  }
-  if(request.nextUrl.pathname==="/admin" || request.nextUrl.pathname==="/admin/"){
-    response.headers.set("Cache-Control","private, no-store");
-    response.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
-    return response;
-  }
-
+  if(adminAccess)return privateHeaders(response);
+  // Retired admin routes remain unavailable; never revive owner registration.
+  if(/^\/admin\/(?:ativar|teste)\/?$/.test(request.nextUrl.pathname))return privateHeaders(response);
+  // All real admin routes refresh the session below. The server pages still
+  // require an authenticated administrator and return 404 otherwise.
   const protectedPath = /^\/(painel|cliente|prestador|admin|conversas|propostas|perfil|notificacoes|avaliar|denuncias)(\/|$)/.test(request.nextUrl.pathname);
   const url = supabaseUrl;
   const key = supabasePublishableKey;
 
   if (!url || !key) {
+    if(adminPath)return privateHeaders(response);
     return protectedPath
       ? NextResponse.redirect(new URL("/acesso?erro=configuracao", request.url))
       : response;
@@ -57,12 +48,14 @@ export async function middleware(request: NextRequest) {
     if (error) throw error;
     user = data.user;
   } catch {
+    if(adminPath)return privateHeaders(response);
     if (protectedPath) {
       return NextResponse.redirect(new URL("/acesso?erro=configuracao", request.url));
     }
     return response;
   }
 
+  if(adminPath)return privateHeaders(response);
   if (protectedPath && !user) {
     const destination = new URL("/acesso", request.url);
     destination.searchParams.set("redirectTo", request.nextUrl.pathname + request.nextUrl.search);
