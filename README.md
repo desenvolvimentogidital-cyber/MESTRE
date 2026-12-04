@@ -55,7 +55,7 @@ Pagamentos e comissões foram intencionalmente adiados. Notificações push Web 
 - A primeira conta proprietária foi ativada; há **exatamente um** registro em `admin_members` e seu perfil tem `account_type='admin'`.
 - O endereço `/admin` não aparece em menus, cadastros, busca ou na interface pública.
 - Uma pessoa sem sessão ou com conta comum recebe **404**, inclusive quando tenta acessar o link diretamente. Só uma sessão autenticada do proprietário, com perfil e associação válidos, recebe o painel real.
-- Para entrar no próprio celular, o proprietário autentica-se na página normal `/acesso` com sua conta administrativa exclusiva e abre `/admin`; `/painel` também o redireciona quando autenticado.
+- Para entrar no próprio celular, o proprietário abre `/acesso/admin` e utiliza a conta administrativa já autorizada. A entrada exclusiva não oferece cadastro e redireciona para `/admin` após conferir a associação administrativa e o perfil. `/painel` também redireciona quando autenticado. As páginas administrativas continuam retornando 404 para visitantes e contas comuns.
 - As rotas antigas de demonstração e convite `/admin/teste` e `/admin/ativar` foram removidas. A migration `close_owner_admin_registration_after_activation` revogou a permissão de autoconcessão administrativa para usuários comuns.
 - Moderar denúncias, conferir profissionais, responder solicitações e editar informações legais também depende de verificações de autorização no Supabase. Não basta conhecer um endereço.
 - O selo **Perfil conferido pela equipe** representa análise manual e não equivale a uma verificação governamental de identidade.
