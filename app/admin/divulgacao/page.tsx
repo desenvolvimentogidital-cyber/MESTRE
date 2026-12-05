@@ -3,6 +3,7 @@ import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {plans,money,dateLabel,partnerPlans} from "@/lib/divulgacao";
 import {revalidatePath} from "next/cache";
+import {PromotionDecision,PromotionFeedback} from "@/components/admin-promotion-decision";
 export const dynamic="force-dynamic";
 
 async function adminDb(){
@@ -15,17 +16,6 @@ async function adminDb(){
   ]);
   if(!member||profile?.account_type!=="admin")notFound();
   return db;
-}
-async function updateCampaign(form:FormData){
-  "use server";
-  const db=await adminDb();
-  const id=String(form.get("id")||"");
-  const status=String(form.get("status")||"");
-  if(!["active","cancelled"].includes(status))redirect("/admin/divulgacao?erro=1");
-  const {error}=await db.from("promotion_campaigns").update({status}).eq("id",id);
-  if(error)redirect("/admin/divulgacao?erro=1");
-  revalidatePath("/admin/divulgacao");
-  redirect("/admin/divulgacao");
 }
 async function addBanner(form:FormData){
   "use server";
@@ -51,7 +41,7 @@ async function disableBanner(form:FormData){
   revalidatePath("/admin/divulgacao");
   redirect("/admin/divulgacao");
 }
-export default async function AdminPromotion({searchParams}:{searchParams:Promise<{erro?:string}>}){
+export default async function AdminPromotion({searchParams}:{searchParams:Promise<{erro?:string;sucesso?:string}>}){
   const db=await adminDb();
   const [{data:campaigns,error:campaignError},{data:banners,error:bannerError}]=await Promise.all([
     db.from("promotion_campaigns").select("id,provider_id,tier,price_cents,status,starts_at,ends_at,created_at").order("created_at",{ascending:false}).limit(100),
@@ -60,13 +50,13 @@ export default async function AdminPromotion({searchParams}:{searchParams:Promis
   const ids=[...new Set((campaigns||[]).map(c=>c.provider_id as string))];
   const {data:providers}=ids.length?await db.from("provider_profiles").select("user_id,display_name").in("user_id",ids):{data:[]};
   const names=new Map((providers||[]).map(p=>[p.user_id,p.display_name]));
-  const {erro}=await searchParams;
+  const {erro,sucesso}=await searchParams;
   return <main className="mf-admin-console">
     <div className="mf-admin-content">
       <Link href="/admin" className="cs-small-link">← Administração</Link>
       <h1 className="cs-top-title">Divulgação comercial</h1>
       <p>Ative pacotes somente após confirmar o pagamento ou autorizar uma cortesia. A plataforma não cobra automaticamente.</p>
-      {erro&&<p className="cs-error" role="alert">Não foi possível concluir. Confira os dados e se já existe uma campanha ativa.</p>}
+      <PromotionFeedback erro={erro} sucesso={sucesso}/>
       <h2>Campanhas de profissionais</h2>
       {campaignError&&<p className="cs-error">Campanhas indisponíveis. Confira a instalação do módulo.</p>}
       {!campaignError&&!campaigns?.length&&<p>Nenhuma solicitação.</p>}
@@ -75,8 +65,8 @@ export default async function AdminPromotion({searchParams}:{searchParams:Promis
         <p>{plans.find(p=>p.tier===c.tier)?.name} · {money(c.price_cents)}</p>
         <span className="cs-chip">{c.status==="pending"?"Pendente":c.status==="cancelled"?"Cancelada":c.ends_at&&Date.parse(c.ends_at)>Date.now()?"Ativa":"Encerrada"}</span>
         {c.ends_at&&<p>Até {dateLabel(c.ends_at)}</p>}
-        {c.status==="pending"&&<form action={updateCampaign}><input type="hidden" name="id" value={c.id}/><button className="cs-button cs-button-orange" name="status" value="active">Confirmar e ativar</button> <button className="cs-button cs-button-outline" name="status" value="cancelled">Cancelar</button></form>}
-        {c.status==="active"&&c.ends_at&&Date.parse(c.ends_at)>Date.now()&&<form action={updateCampaign}><input type="hidden" name="id" value={c.id}/><button className="cs-button cs-button-outline" name="status" value="cancelled">Encerrar agora</button></form>}
+        {c.status==="pending"&&<PromotionDecision id={c.id} origin="commercial" pending/>}
+        {c.status==="active"&&c.ends_at&&Date.parse(c.ends_at)>Date.now()&&<PromotionDecision id={c.id} origin="commercial" pending={false}/>}
       </article>)}</div>
       <h2 style={{marginTop:24}}>Publicidade de empresas</h2>
       {bannerError&&<p className="cs-error">Banners indisponíveis. Confira a instalação do módulo.</p>}
