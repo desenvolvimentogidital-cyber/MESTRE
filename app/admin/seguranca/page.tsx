@@ -22,7 +22,7 @@ async function changePassword(form:FormData){
   const current=String(form.get("current")||"");
   const password=String(form.get("password")||"");
   const confirmation=String(form.get("confirmation")||"");
-  if(!current||current.length>1024||password.length<12||password.length>72||!/[a-zA-ZÀ-ÿ]/.test(password)||!/[0-9]/.test(password)||!/[!@#$%^&*()_+=.?-]/.test(password)||password===current||password!==confirmation)
+  if(!current||current.length>1024||password.length<12||new TextEncoder().encode(password).length>72||!/[a-zA-ZÀ-ÿ]/.test(password)||!/[0-9]/.test(password)||!/[!@#$%^&*()_+=.?-]/.test(password)||password===current||password!==confirmation)
     redirect("/admin/seguranca?erro=form");
   let leaked:boolean;
   try{leaked=await hasKnownLeakedPassword(password);}catch{redirect("/admin/seguranca?erro=verificacao");}
@@ -32,7 +32,8 @@ async function changePassword(form:FormData){
   if(error||data.user?.id!==user.id)redirect("/admin/seguranca?erro=atual");
   const result=await db.auth.updateUser({password});
   if(result.error)redirect("/admin/seguranca?erro=salvar");
-  await db.auth.signOut({scope:"global"});
+  const {error:logoutError}=await db.auth.signOut({scope:"global"});
+  if(logoutError){await db.auth.signOut({scope:"local"});redirect("/acesso/admin?senha=alterada&sessao=1");}
   redirect("/acesso/admin?senha=alterada");
 }
 export default async function AdminSecurity({searchParams}:{searchParams:Promise<{erro?:string}>}){
