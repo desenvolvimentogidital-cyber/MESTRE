@@ -23,8 +23,8 @@ async function loginAdmin(form:FormData){
   }
   redirect("/admin");
 }
-export default async function AdminAccess({searchParams}:{searchParams:Promise<{erro?:string}>}){
-  const {erro}=await searchParams;
+export default async function AdminAccess({searchParams}:{searchParams:Promise<{erro?:string;senha?:string}>}){
+  const {erro,senha}=await searchParams;
   return <main className="cs-auth-shell">
     <section className="cs-auth-main">
       <div className="cs-auth-top-actions"><Link className="cs-small-link" href="/">← Voltar</Link><ThemeSwitch/></div>
@@ -40,6 +40,7 @@ export default async function AdminAccess({searchParams}:{searchParams:Promise<{
           <div className="cs-auth-field"><Icon name="lock" size={18}/><input id="admin-password" name="password" type="password" autoComplete="current-password" required maxLength={1024}/></div>
           <button type="submit" className="cs-button cs-button-primary">Entrar na administração</button>
         </form>
+        {senha==="alterada"&&<p className="cs-success" role="status">Senha atualizada. Entre com sua nova senha.</p>}
         {erro&&<p role="alert" className="cs-error">Não foi possível acessar a administração. Confira o e-mail e a senha da conta autorizada. Contas comuns não têm acesso a esta área.</p>}
         <p className="cs-hint">Apenas administradores previamente autorizados podem acessar o painel.</p>
       </div>
