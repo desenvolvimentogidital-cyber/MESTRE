@@ -62,7 +62,7 @@ function AccessForm() {
             router.replace(nextPath);router.refresh();
           }else{
             setMessageSuccess(true);
-            setMessage(result.message||"Para entrar sem confirmação, desative Confirm email no Supabase.");
+            setMessage(result.message||"Confira seu e-mail para confirmar a conta.");
             setMode("login");
             setPassword("");
           }
@@ -71,8 +71,8 @@ function AccessForm() {
         const db=createClient();
         const {error}=await limitWait(db.auth.signInWithPassword({email:email.trim(),password}));
         if(error){
-          if(error.code==="invalid_credentials")throw new Error("E-mail ou senha não conferem. Se ainda não tem conta, toque em Cadastre-se.");
-          if(error.code==="email_not_confirmed")throw new Error("O Supabase ainda está exigindo confirmação de e-mail. Desative Confirm email no painel do Supabase para liberar o acesso imediato.");
+          if(error.code==="invalid_credentials")throw new Error("E-mail ou senha não conferem. Confira seus dados ou use Esqueceu a senha.");
+          if(error.code==="email_not_confirmed")throw new Error("Confirme seu e-mail antes de entrar. Se não recebeu a mensagem, procure o suporte.");
           throw error;
         }
         router.replace(nextPath);router.refresh();
@@ -92,9 +92,9 @@ function AccessForm() {
       const db = createClient();
       const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth/callback?next=%2Fredefinir-senha" });
       if (error) throw error;
-      setMessage("Se o e-mail estiver cadastrado, enviaremos um link para redefinir sua senha.");
+      setMessage("Se o e-mail estiver cadastrado e o envio estiver disponível, você receberá um link de recuperação.");
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Não foi possível enviar o e-mail.");
+      setMessage("Não foi possível enviar a recuperação de senha. Confira o e-mail ou procure o suporte.");
     } finally { setBusy(false); }
   }
 
@@ -109,7 +109,7 @@ function AccessForm() {
       <div className="cs-auth-card">
         <Brand centered/>
         <h1>{mode === "login" ? "Entrar na sua conta" : "Crie sua conta"}</h1>
-        <p className="cs-auth-sub">{mode === "login" ? "Entre com seu e-mail e senha. Se for sua primeira vez, escolha Cadastre-se abaixo." : "Escolha cliente ou profissional. O acesso será imediato quando a confirmação de e-mail estiver desativada no Supabase."}</p>
+        <p className="cs-auth-sub">{mode === "login" ? "Entre com seu e-mail e senha. Se for sua primeira vez, escolha Cadastre-se abaixo." : "Escolha cliente ou profissional e siga as instruções para entrar."}</p>
         {mode === "signup" && <div className="cs-role-switch">
           <button type="button" className={type === "client" ? "active" : ""} onClick={() => setType("client")}>Sou cliente</button>
           <button type="button" className={type === "provider" ? "active" : ""} onClick={() => setType("provider")}>Sou profissional</button>
@@ -132,7 +132,7 @@ function AccessForm() {
           </>}
           <button type="submit" disabled={busy} className="cs-button cs-button-primary">{busy ? (mode==="signup"?"Enviando cadastro...":"Verificando acesso...") : mode === "login" ? "Entrar" : "Criar minha conta"}</button>
         </form>
-        {(params.get("erro") === "configuracao" || params.get("erro") === "callback") && <p role="alert" className="cs-error">Não foi possível conectar à autenticação. A hospedagem precisa das variáveis públicas do Supabase.</p>}
+        {(params.get("erro") === "configuracao" || params.get("erro") === "callback") && <p role="alert" className="cs-error">Não foi possível verificar sua sessão. Entre novamente ou procure o suporte.</p>}
         {message && <p role={messageSuccess?"status":"alert"} aria-live="polite" className={messageSuccess?"cs-success":"cs-error"} style={{marginTop:12}}>{message}</p>}
         <p className="cs-hint" style={{textAlign:"center",marginTop:17}}>
           Por enquanto, utilize e-mail e senha. Acesso por Google e Facebook será liberado após a configuração.
