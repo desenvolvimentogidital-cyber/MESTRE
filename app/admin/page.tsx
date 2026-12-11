@@ -24,6 +24,7 @@ export default async function PrivateAdminPage({searchParams}:{searchParams:Prom
   // Never render administrative HTML to a guest, client or professional.
   if(!member||membershipError||profileError||profile?.account_type!=="admin")notFound();
 
+  const {data:legal}=await db.from("site_legal_settings").select("operator_name,contact_email").eq("id",1).maybeSingle();
   const {data:pending,count,error:pendingError}=await db.from("promotion_campaigns").select("id,provider_id,tier,price_cents,created_at",{count:"exact"}).eq("status","pending").order("created_at",{ascending:true}).limit(20);
   const ids=[...new Set((pending||[]).map(c=>c.provider_id as string))];
   const {data:providers}=ids.length?await db.from("provider_profiles").select("user_id,display_name").in("user_id",ids):{data:[]};
@@ -54,6 +55,11 @@ export default async function PrivateAdminPage({searchParams}:{searchParams:Prom
           <p>Analise solicitações de verificação de profissionais, denúncias e medidas de moderação sem acessar os painéis de clientes ou prestadores.</p>
         </div>
         <span className="mf-admin-intro-icon" aria-hidden="true"><Icon name="shield" size={43}/></span>
+      </section>
+      <section className="cs-card" style={{padding:16,margin:"16px 0"}}>
+        <h2 className="cs-section-title">Preparação para lançamento</h2>
+        {(!legal?.operator_name||!legal?.contact_email)&&<p className="cs-error" role="status">Identificação do responsável e contato oficial pendentes. Preencha a aba Configurações antes de divulgar ao público.</p>}
+        <Link href="/admin/seguranca" className="cs-button cs-button-outline"><Icon name="lock" size={17}/> Alterar senha administrativa</Link>
       </section>
       <section className="cs-card" aria-labelledby="promotion-queue-title" style={{padding:18,margin:"16px 0"}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>

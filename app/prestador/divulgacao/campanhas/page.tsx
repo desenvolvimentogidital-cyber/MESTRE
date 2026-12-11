@@ -31,13 +31,13 @@ export default async function Campaigns(){
           {c.starts_at&&c.ends_at&&<p>{dateLabel(c.starts_at)} a {dateLabel(c.ends_at)}</p>}
           {active&&<><strong>{daysLeft(c.ends_at)} dia(s) restante(s)</strong><progress max={p?.days||30} value={Math.max(0,(p?.days||30)-daysLeft(c.ends_at))} style={{width:"100%"}}/></>}
           <div className="mf-workspace-stats">
-            <div className="mf-stat"><small>Exibições estimadas</small><strong>{metricError?"—":m?.views||0}</strong></div>
+            <div className="mf-stat"><small>Exibições de contas conectadas</small><strong>{metricError?"—":m?.views||0}</strong></div>
             <div className="mf-stat"><small>Cliques de contato</small><strong>{metricError?"—":m?.clicks||0}</strong></div>
           </div>
         </article>;
       })}
     </div>
-    <p className="cs-hint">Métricas deduplicadas por sessão e dia. Cliques de contato não representam contratações confirmadas.</p>
+    <p className="cs-hint">Contamos até uma exibição e um clique por conta autenticada, campanha e dia. Visitantes sem login e o próprio profissional não entram nas métricas. Cliques não representam contratações confirmadas; as métricas são estimativas, não garantia de alcance.</p>
     <Link href="/prestador/divulgacao" className="cs-button cs-button-orange">Escolher outro pacote</Link>
   </AppFrame>;
 }

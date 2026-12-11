@@ -11,7 +11,7 @@ const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function authMessage(message:string,code:string|undefined,status:number|undefined){
   const m=message.toLowerCase(),c=(code||"").toLowerCase();
   if(c.includes("email_address_not_authorized")||m.includes("email address not authorized")||m.includes("email not authorized")){
-    return "O Supabase ainda exige envio de e-mail. Para liberar cadastro imediato, desative Confirm email em Authentication > Providers > Email no painel Supabase.";
+    return "Não foi possível enviar o e-mail de confirmação. Confira o endereço e procure o suporte se o problema continuar.";
   }
   if(status===429||c.includes("rate_limit")||m.includes("rate limit"))return "Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.";
   if(c.includes("email_exists")||m.includes("already registered"))return "Não foi possível cadastrar este e-mail. Se já tiver conta, entre ou recupere sua senha.";
@@ -58,7 +58,7 @@ export async function POST(request:NextRequest){
     const db=await createClient();
     const {data,error}=await db.auth.signUp({
       email,password,options:{
-        data:{full_name:name,account_type:role,terms_version:"2026-11-23",terms_acknowledged_at:new Date().toISOString()},
+        data:{full_name:name,account_type:role,terms_version:"2026-12-11",terms_acknowledged_at:new Date().toISOString()},
       },
     });
     if(error){
@@ -72,7 +72,7 @@ export async function POST(request:NextRequest){
     return NextResponse.json({
       ok:true,
       sessionReady:confirmed,
-      message:confirmed?"Conta criada! Acessando o MandaFazer...":"O Supabase ainda está exigindo confirmação de e-mail. Desative Confirm email no painel do projeto para permitir entrar imediatamente, sem e-mail.",
+      message:confirmed?"Conta criada! Acessando o MandaFazer...":"Confira sua caixa de entrada para confirmar o cadastro antes de entrar. Se não receber a mensagem, procure o suporte.",
     },{status:201,headers:{"Cache-Control":"no-store"}});
   }catch(err){
     console.error("conectaserv signup unexpected error",err instanceof Error?err.name:"unknown");
