@@ -58,7 +58,7 @@ export function AdminWorkspace(){
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void load();},[load]);
-  useEffect(()=>{if(window.location.hash==="#configuracoes")setView("settings");},[]);
+  useEffect(()=>{const selectSettings=()=>{if(window.location.hash==="#configuracoes")setView("settings");};selectSettings();window.addEventListener("hashchange",selectSettings);return()=>window.removeEventListener("hashchange",selectSettings);},[]);
   async function moderate(report:Report){
     const action=actions[report.id]||"resolve";
     if(!window.confirm("Confirmar a ação de moderação: "+moderationActions.find(a=>a.value===action)?.label+"?"))return;
@@ -104,7 +104,7 @@ export function AdminWorkspace(){
     }catch(e){setError(e instanceof Error?e.message:"Falha ao atualizar atendimento.");}
     finally{setBusy("");}
   }
-  return <div>
+  return <div id="configuracoes">
     <div className="cs-card cs-admin-summary">
       <div><span className="cs-hint">Denúncias aguardando</span><strong>{reports.length}</strong></div>
       <div><span className="cs-hint">Conferências pendentes</span><strong>{verifications.length}</strong></div>

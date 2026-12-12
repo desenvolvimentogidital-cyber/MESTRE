@@ -92,7 +92,7 @@ export default function NotificationsPage(){
         <time className="cs-hint" dateTime={item.created_at}>{new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(item.created_at))}</time>
         <div style={{display:"flex",gap:10,alignItems:"center"}}>
           {!item.read_at&&<button type="button" className="cs-small-link cs-text-button" onClick={()=>void markRead(item.id)}>Marcar lida</button>}
-          <Link className="cs-small-link" href={notificationLink(item)} onClick={e=>{if(!item.read_at&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();void markRead(item.id).finally(()=>router.push(notificationLink(item)));}}}>Abrir <Icon name="chevron" size={15}/></Link>
+          {item.kind!=="push_test"&&<Link className="cs-small-link" href={notificationLink(item)} onClick={e=>{if(!item.read_at&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();void markRead(item.id).finally(()=>router.push(notificationLink(item)));}}}>Abrir <Icon name="chevron" size={15}/></Link>}
         </div>
       </div>
     </article>)}</div>

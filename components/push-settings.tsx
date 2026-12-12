@@ -57,11 +57,21 @@ export function PushSettings({automatic=false}:{automatic?:boolean}){
    setActive(false);setMessage("Notificações desativadas neste aparelho.");
   }catch(e){setMessage(e instanceof Error?e.message:"Não foi possível desativar as notificações.");}finally{setBusy(false);}
  }
+ async function testPush(){
+  if(busy||!active)return;
+  setBusy(true);setMessage("");
+  try{
+   const {data,error}=await createClient().rpc("request_my_push_test");
+   if(error)throw error;
+   setMessage(data==="queued"?"Teste enfileirado. Feche o aplicativo sem sair da conta e confira os avisos do Android.":data==="rate_limit"?"Já foi solicitado um teste. Aguarde cinco minutos antes de repetir.":"Ative as notificações neste aparelho antes de testar.");
+  }catch{setMessage("Não foi possível enfileirar o teste. Tente novamente.");}finally{setBusy(false);}
+ }
  if(!ready||automatic&&(active||hidden))return null;
  return <section className={automatic?"mf-install-popup":"cs-card cs-offer-form"} aria-label="Notificações do celular">
   <strong>Notificações no celular</strong>
   <p>Receba avisos de mensagens, orçamentos e serviços mesmo quando o MandaFazer estiver fechado.</p>
   <button type="button" className={automatic?"mf-install-now":"cs-button cs-button-primary"} disabled={busy} onClick={()=>void(active?disable():enable())}>{busy?"Aguarde…":active?"Desativar notificações":"Ativar notificações"}</button>
+  {!automatic&&active&&<button type="button" className="cs-button cs-button-outline" disabled={busy} onClick={()=>void testPush()}>Enviar notificação de teste</button>}
   {message&&<p role="status">{message}</p>}
   {automatic&&<button type="button" className="mf-install-later" onClick={()=>{setHidden(true);try{sessionStorage.setItem("mf-push-later","1");}catch{}}}>Agora não</button>}
  </section>;

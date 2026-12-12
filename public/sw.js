@@ -1,4 +1,4 @@
-/* MandaFazer PWA: online-first, no caching of account data. Revision 2026-12-03-commercial-nav. */
+/* MandaFazer PWA: online-first, no caching of account data. Revision 2026-12-11-finalizacao. */
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",event=>{

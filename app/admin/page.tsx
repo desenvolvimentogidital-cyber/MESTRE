@@ -59,6 +59,7 @@ export default async function PrivateAdminPage({searchParams}:{searchParams:Prom
       <section className="cs-card" style={{padding:16,margin:"16px 0"}}>
         <h2 className="cs-section-title">Preparação para lançamento</h2>
         {(!legal?.operator_name||!legal?.contact_email)&&<p className="cs-error" role="status">Identificação do responsável e contato oficial pendentes. Preencha a aba Configurações antes de divulgar ao público.</p>}
+        <a href="#configuracoes" className="cs-button cs-button-outline">Preencher dados oficiais</a>
         <Link href="/admin/seguranca" className="cs-button cs-button-outline"><Icon name="lock" size={17}/> Alterar senha administrativa</Link>
       </section>
       <section className="cs-card" aria-labelledby="promotion-queue-title" style={{padding:18,margin:"16px 0"}}>
