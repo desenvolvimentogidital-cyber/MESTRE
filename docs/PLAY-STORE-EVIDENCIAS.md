@@ -23,3 +23,7 @@
 - UI de pedido alterada para criar rascunho, anexar e publicar via RPC; arquivos preservados quando a publicação tem resposta incerta. Limites 5 arquivos/15 MB individual/40 MB total. Aguardam novo CI e teste físico.
 - Recuperadas do histórico do Supabase quatro migrações ausentes, além das duas novas. Não reaplicar migrações já registradas no banco.
 - Storage: request-files privado, profile-media público para divulgação de imagens; nenhuma referência órfã detectada antes das alterações. Exclusão física via Storage API e retenção seguem pendentes.
+
+- Commit b97afb2: quatro pipelines aprovados (50105236855, 50105237123, 50105236927, 50105236867). 12 índices adicionados (11 chaves estrangeiras e busca por caminho de anexo), alerta de FK sem índice eliminado. Permanecem alertas de políticas permissivas e índices ainda não usados; não remover índices apenas por baixa atividade.
+- Proteção de encerramento de exclusão aplicada no RPC administrativo e validada: sem nota, fechamento recusado; análise permitida e encerramento sintético com nota auditada. Teste revertido; não prova execução da exclusão.
+- Adicionado teste de envio do formulário de exclusão com resposta simulada, medições locais de navegação e auditoria de dependências/lockfile como artefatos. Resultados ainda precisam ser conferidos; nenhum teste simulado usa dados reais.

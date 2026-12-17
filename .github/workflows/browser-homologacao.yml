@@ -17,6 +17,20 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - name: Registrar dependências de produção e lockfile
+        shell: bash
+        run: |
+          mkdir -p homologacao-evidencias
+          cp package-lock.json homologacao-evidencias/package-lock.json
+          set +e
+          npm audit --omit=dev --json > homologacao-evidencias/npm-audit.json
+          audit_exit=$?
+          set -e
+          echo "npm audit exit: $audit_exit"
+          node -e 'const x=require("./homologacao-evidencias/npm-audit.json");if(x.error||!x.metadata){console.log("Auditoria indisponível");process.exit(2)}console.log("Vulnerabilidades:",JSON.stringify(x.metadata.vulnerabilities));'
+          # Keep browser evidence independent from dependency risk; report
+          # serious findings explicitly and gate them separately below.
+          printf '%s\n' "$audit_exit" > homologacao-evidencias/npm-audit-exit.txt
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npm run build
@@ -32,6 +46,9 @@ jobs:
             sleep 1
           done
           node scripts/test-browser-homologacao.mjs
+      - name: Verificar vulnerabilidades altas e críticas
+        if: always()
+        run: node -e 'const x=require("./homologacao-evidencias/npm-audit.json");if(x.error||!x.metadata)process.exit(2);const v=x.metadata.vulnerabilities;if(v.high||v.critical)process.exit(1)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
