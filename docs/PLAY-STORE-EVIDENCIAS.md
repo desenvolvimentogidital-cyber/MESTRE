@@ -9,3 +9,10 @@
 - Validação web do mesmo commit fa02c2e aprovada (50086798113), diagnóstico de URLs aprovado (50086797807).
 - Adicionados controles administrativos de exclusão, roteiro operacional, levantamento preliminar Data Safety e workflow Chromium mobile/desktop. Aguardar evidências da execução.
 - Por decisão do proprietário, assinatura definitiva e registro Play Store só após homologação final.
+
+## Homologação aprovada — 17/12/2026
+- Chromium mobile (390 × 844) e desktop (1440 × 900): navegação pública, confirmação de exclusão, controles de cadastro, persistência de tema e proteção de visitante aprovados. Execução 50100913267; evidências visuais artefato 17138966231.
+- Validação web 50100913322 e diagnóstico 50100913311 aprovados. PR #24 integrado à branch de preparação em 9e7b53a. Não integrado à main.
+- Teste SQL com três identidades sintéticas não persistidas: gatilhos de perfil, criação de pedido como cliente, duas propostas como profissionais, decisão de terceiro negada, aceite único e rejeição da outra proposta, criação de conversa, mensagem e leitura, conclusão e recusa de mensagem após conclusão, cancelamento de pedido novo, remoção em cascata de perfil/pedidos/propostas/conversa/mensagem de conta sintética e preservação dos dois outros perfis. Resultado marketplace_flow_and_synthetic_cascade_passed. Transação revertida, nenhuma conta real excluída.
+- Teste de cascata não valida revogação de tokens, arquivo físico nos buckets profile-media/request-files, retenção legal ou processo de atendimento da solicitação. Esses itens continuam pendentes.
+- Não confundir testes de autorização no banco com teste de autenticação real, entrega de push ou homologação de APK em aparelho.
