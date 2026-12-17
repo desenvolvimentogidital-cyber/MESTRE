@@ -60,7 +60,9 @@ jobs:
             status=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H 'Origin: https://external.invalid' -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:3000$route")
             test "$status" = "403"
           done
-          curl -sI http://127.0.0.1:3000/ | tr -d '\r' | grep -i '^x-content-type-options: nosniff mobile home visible from both / and /inicio.
+          curl -sI http://127.0.0.1:3000/ | tr -d '\r' | grep -i '^x-content-type-options: nosniff$'
+          curl -sI http://127.0.0.1:3000/ | tr -d '\r' | grep -i '^x-frame-options: DENY$'
+          # Chosen concept 1: mobile home visible from both / and /inicio.
           curl -fsS http://127.0.0.1:3000/ -o /tmp/mandafazer-one-home.html
           curl -fsS http://127.0.0.1:3000/inicio -o /tmp/mandafazer-one-explore.html
           python3 - <<'PY'
