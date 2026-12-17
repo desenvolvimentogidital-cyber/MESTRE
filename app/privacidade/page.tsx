@@ -3,7 +3,7 @@ import {AppFrame} from "@/components/conectaserv-ui";
 import {PublicOperator} from "@/components/public-operator";
 
 export const metadata={title:"Política de Privacidade | MandaFazer",description:"Entenda como o MandaFazer trata dados pessoais de clientes e profissionais."};
-const updated="11 de dezembro de 2026";
+const updated="17 de dezembro de 2026";
 export default function PrivacyPage(){
   return <AppFrame active="perfil" title="Política de Privacidade">
     <article className="cs-card mf-legal-content">

@@ -10,6 +10,7 @@ type Report={
 };
 type Verification={id:string;provider_id:string;note:string;status:string;created_at:string};
 type SupportTicket={id:string;full_name:string;email:string;topic:string;message:string;status:string;created_at:string};
+const isDeletion=(row:SupportTicket)=>row.topic==="privacy"&&row.message.startsWith("[EXCLUSÃO DE CONTA] ");
 const topicNames:Record<string,string>={support:"Suporte",account:"Cadastro e acesso",privacy:"Privacidade e dados pessoais",report:"Denúncia e segurança",other:"Outro assunto"};
 const moderationActions=[
   {value:"resolve",label:"Marcar como resolvida"},
@@ -89,8 +90,12 @@ export function AdminWorkspace(){
     finally{setBusy("");}
   }
   async function handleSupport(row:SupportTicket){
-    const action=actions[row.id]||"resolved";
-    if(!window.confirm("Registrar esta decisão de atendimento?"))return;
+    const deletion=isDeletion(row);
+    const action=actions[row.id]||(deletion?"reviewing":"resolved");
+    if(deletion&&action!=="reviewing"&&!(notes[row.id]||"").trim()){
+      setError("Registre a verificação de identidade, a providência executada ou a justificativa de encerramento antes de concluir.");return;
+    }
+    if(!window.confirm(deletion&&action==="resolved"?"Confirme somente se a exclusão da conta e dos dados foi executada e verificada. Este botão não exclui a conta.":"Registrar esta decisão de atendimento?"))return;
     setBusy(row.id);setError("");setSuccess("");
     try{
       const db=createClient();
@@ -164,7 +169,7 @@ export function AdminWorkspace(){
       <p>Pedidos de suporte e direitos de privacidade feitos em /suporte aparecerão aqui.</p>
     </div>}
     {!loading&&view==="support"&&<div className="cs-info-list">{supportTickets.map(row=><article className="cs-card cs-offer-form" key={row.id}>
-      <div className="cs-proposal-top"><strong>{topicNames[row.topic]||row.topic}</strong>
+      <div className="cs-proposal-top"><strong>{isDeletion(row)?"Exclusão de conta":topicNames[row.topic]||row.topic}</strong>
         <span className="cs-status sent">{row.status==="reviewing"?"Em análise":"Novo"}</span>
       </div>
       <p className="cs-hint">Protocolo: MF-{row.id.split("-").slice(0,2).join("-").toUpperCase()}</p>
@@ -172,12 +177,13 @@ export function AdminWorkspace(){
       <p className="cs-proposal-body" style={{whiteSpace:"pre-wrap"}}>{row.message}</p>
       <p className="cs-hint">Recebido em {new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(row.created_at))}</p>
       <label className="cs-form-label">Situação
-        <select value={actions[row.id]||"resolved"} onChange={e=>setActions(a=>({...a,[row.id]:e.target.value}))}>
+        <select value={actions[row.id]||(isDeletion(row)?"reviewing":"resolved")} onChange={e=>setActions(a=>({...a,[row.id]:e.target.value}))}>
           <option value="reviewing">Marcar em análise</option>
-          <option value="resolved">Resolver solicitação</option>
+          <option value="resolved">{isDeletion(row)?"Registrar exclusão já executada":"Resolver solicitação"}</option>
           <option value="closed">Encerrar solicitação</option>
         </select>
       </label>
+      {isDeletion(row)&&<div className="cs-card"><strong>Procedimento de privacidade</strong><p className="cs-hint">Verifique a titularidade por um meio seguro. Não use o e-mail informado como única prova. Antes de marcar como resolvido, confirme a remoção da conta, dos dados e arquivos associados, a revogação das sessões e a comunicação ao titular. Este painel apenas registra a decisão.</p></div>}
       <label className="cs-form-label">Registro administrativo do atendimento
         <textarea rows={3} maxLength={1200} value={notes[row.id]||""}
           onChange={e=>setNotes(a=>({...a,[row.id]:e.target.value}))}
