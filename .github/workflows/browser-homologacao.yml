@@ -1,0 +1,40 @@
+name: Homologar interface MandaFazer
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://homologacao.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_teste_sem_acesso_real
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Testar navegação e controles sem dados reais
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- -p 3000 >/tmp/mestre-browser.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS --max-time 3 http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/test-browser-homologacao.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MandaFazer-homologacao-visual
+          path: homologacao-evidencias/
+          if-no-files-found: warn
