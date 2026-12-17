@@ -29,3 +29,5 @@
 - Adicionado teste de envio do formulário de exclusão com resposta simulada, medições locais de navegação e auditoria de dependências/lockfile como artefatos. Resultados ainda precisam ser conferidos; nenhum teste simulado usa dados reais.
 
 - Execução 50105993768: navegador mobile e desktop, protocolo de privacidade simulado e medições passaram; npm audit encontrou 1 dependência alta e 1 moderada (Next.js 15.5.28/PostCSS). Atualização para Next.js e eslint-config-next 15.5.31 recomendada pelo audit; nova execução deve confirmar correção. 18 medições sem overflow horizontal, DOMContentLoaded 47–159 ms em localhost, não representa rede real.
+
+- Reforço de autenticação: destinos locais normalizados com rejeição de redirecionamento externo, proteção de origem de mutações de cadastro/senha/logout, cabeçalhos anti-iframe/nosniff/referrer e no-store em páginas privadas. Testes unitários e HTTP adicionados; aguardar CI.

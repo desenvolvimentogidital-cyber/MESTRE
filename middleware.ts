@@ -50,7 +50,7 @@ export async function middleware(request: NextRequest) {
   } catch {
     if(adminPath)return privateHeaders(response);
     if (protectedPath) {
-      return NextResponse.redirect(new URL("/acesso?erro=configuracao", request.url));
+      return privateHeaders(NextResponse.redirect(new URL("/acesso?erro=configuracao", request.url)));
     }
     return response;
   }
@@ -59,9 +59,9 @@ export async function middleware(request: NextRequest) {
   if (protectedPath && !user) {
     const destination = new URL("/acesso", request.url);
     destination.searchParams.set("redirectTo", request.nextUrl.pathname + request.nextUrl.search);
-    return NextResponse.redirect(destination);
+    return privateHeaders(NextResponse.redirect(destination));
   }
-  return response;
+  return protectedPath?privateHeaders(response):response;
 }
 
 export const config = {

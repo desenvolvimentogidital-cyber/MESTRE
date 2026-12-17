@@ -1,3 +1,4 @@
+import {foreignMutation} from "@/lib/security/navigation";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {hasKnownLeakedPassword} from "@/lib/security/password-breach";
@@ -22,6 +23,7 @@ function authMessage(message:string,code:string|undefined,status:number|undefine
 }
 
 export async function POST(request:NextRequest){
+  if(foreignMutation(request.headers,request.nextUrl.origin))return NextResponse.json({error:"Origem inválida."},{status:403,headers:{"Cache-Control":"no-store"}});
   const contentType=request.headers.get("content-type")||"";
   if(!contentType.includes("application/json"))return NextResponse.json({error:"Envie os dados do formulário."},{status:415});
   let input:unknown;

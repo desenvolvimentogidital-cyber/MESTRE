@@ -1,3 +1,4 @@
+import {foreignMutation} from "@/lib/security/navigation";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {hasKnownLeakedPassword} from "@/lib/security/password-breach";
@@ -14,6 +15,7 @@ function reply(error:string,status:number){return NextResponse.json({error},{sta
  * then screens the new password without disclosing it to a third party.
  */
 export async function POST(request:NextRequest){
+  if(foreignMutation(request.headers,request.nextUrl.origin))return NextResponse.json({error:"Origem inválida."},{status:403,headers:{"Cache-Control":"no-store"}});
   if(!(request.headers.get("content-type")||"").includes("application/json"))return reply("Envie os dados solicitados.",415);
   let body:unknown;
   try{

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {safeLocalPath} from "@/lib/security/navigation";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Brand, FeaturePhoto, Icon, ThemeSwitch } from "@/components/conectaserv-ui";
@@ -33,9 +34,7 @@ function AccessForm() {
   const [message, setMessage] = useState("");
   const [messageSuccess,setMessageSuccess]=useState(false);
 
-  const requestedPath = params.get("redirectTo");
-  const nextPath = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//") && !requestedPath.startsWith("/\\")
-    ? requestedPath : "/painel";
+  const nextPath = safeLocalPath(params.get("redirectTo"));
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
