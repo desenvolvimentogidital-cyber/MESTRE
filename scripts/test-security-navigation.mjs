@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {safeLocalPath,foreignMutation} from "../lib/security/navigation.ts";
+for(const value of [null,"","https://external.invalid","//external.invalid","/\\external.invalid","/\n/external.invalid","/\t/external.invalid","/a/..//external.invalid","/%2fexternal.invalid","/%5cexternal.invalid"])assert.equal(safeLocalPath(value),"/painel",String(value));
+for(const value of ["/cliente","/conversas/123","/prestador?categoria=teste","/redefinir-senha","/perfil#dados","/profissionais?cidade=S%C3%A3o%20Paulo"])assert.equal(safeLocalPath(value),value);
+const origin="https://mandafazer.invalid";
+assert.equal(foreignMutation(new Headers({origin}),origin),false);
+assert.equal(foreignMutation(new Headers({origin:"https://external.invalid"}),origin),true);
+assert.equal(foreignMutation(new Headers({"sec-fetch-site":"cross-site"}),origin),true);
+assert.equal(foreignMutation(new Headers(),origin),false);
+console.log("Local auth destinations and mutation origin checks passed");

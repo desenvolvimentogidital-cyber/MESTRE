@@ -11,6 +11,9 @@ export function ConversationThread({conversationId,userId,requestId,initialStatu
   const [draft,setDraft]=useState("");
   const [status,setStatus]=useState(initialStatus);
   const [loading,setLoading]=useState(true);
+  const [block,setBlock]=useState<{mine:boolean;blocked:boolean}|null>(null);
+  const [blockBusy,setBlockBusy]=useState(false);
+  const [blockError,setBlockError]=useState("");
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
   const tail=useRef<HTMLDivElement|null>(null);
@@ -36,6 +39,8 @@ export function ConversationThread({conversationId,userId,requestId,initialStatu
           }
         }
       }
+      const {data:state,error:stateError}=await db.rpc("my_conversation_block_state",{p_conversation_id:conversationId});
+      if(active){if(stateError||!state){setBlock(null);}else{setBlock(state as {mine:boolean;blocked:boolean});}}
       if(requestId){
         const {data:request}=await db.from("service_requests").select("status").eq("id",requestId).maybeSingle();
         if(active&&request)setStatus(request.status);
@@ -54,7 +59,7 @@ export function ConversationThread({conversationId,userId,requestId,initialStatu
   async function send(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
     const body=draft.trim();
-    if(!body||body.length>2000||sending||status!=="in_progress")return;
+    if(!body||body.length>2000||sending||status!=="in_progress"||!block||block.blocked||blockBusy)return;
     setSending(true);setError("");
     try{
       const db=dbRef.current!;
@@ -72,8 +77,25 @@ export function ConversationThread({conversationId,userId,requestId,initialStatu
       setError(err instanceof Error?err.message:"Não foi possível enviar a mensagem.");
     }finally{setSending(false);}
   }
+  async function toggleBlock(){
+    if(!block||blockBusy)return;
+    if(!block.mine&&!window.confirm("Bloquear este contato? Nenhum dos dois poderá enviar novas mensagens enquanto houver bloqueio."))return;
+    setBlockBusy(true);setBlockError("");
+    try{
+      const {data,error}=await dbRef.current!.rpc("set_my_conversation_block",{p_conversation_id:conversationId,p_block:!block.mine});
+      if(error||!data)throw new Error("Não foi possível atualizar o bloqueio. Tente novamente.");
+      setBlock(data as {mine:boolean;blocked:boolean});
+    }catch(err){setBlockError(err instanceof Error?err.message:"Não foi possível atualizar o bloqueio.");}
+    finally{setBlockBusy(false);}
+  }
   return <section className="cs-chat-shell">
     <div className="cs-chat-banner"><Icon name="shield" size={18}/> <span>Conversa privada entre cliente e profissional. Evite compartilhar senhas e dados bancários.</span></div>
+    <div className="cs-card">
+      <button type="button" className="cs-button cs-button-outline" disabled={!block||blockBusy} onClick={toggleBlock}>{blockBusy?"Atualizando...":block?.mine?"Desbloquear contato":"Bloquear contato"}</button>
+      {blockError&&<p role="alert" className="cs-error">{blockError}</p>}
+      {block?.blocked&&<p className="cs-hint" role="status">Novas mensagens estão indisponíveis para este contato.</p>}
+      {!block&&<p className="cs-hint">Verificando segurança da conversa...</p>}
+    </div>
     <div className="cs-chat-history" role="log" aria-label="Mensagens da conversa" aria-live="polite">
       {loading&&<p className="cs-hint">Carregando mensagens...</p>}
       {!loading&&messages.length===0&&<div className="cs-chat-placeholder"><Icon name="mail" size={25}/><p>A conversa está aberta. Envie a primeira mensagem para combinar os detalhes.</p></div>}
@@ -86,10 +108,11 @@ export function ConversationThread({conversationId,userId,requestId,initialStatu
     {error&&<p role="alert" className="cs-error" style={{margin:0}}>{error}</p>}
     {status!=="in_progress"?
       <p className="cs-hint cs-chat-closed"><Icon name="check" size={17}/> Serviço encerrado. Esta conversa está disponível somente para leitura.</p>:
+      !block||block.blocked?<p className="cs-hint cs-chat-closed">Envio de mensagens indisponível.</p>:
       <form onSubmit={send} className="cs-chat-compose">
         <textarea value={draft} maxLength={2000} rows={2} onChange={e=>setDraft(e.target.value)}
           placeholder="Digite sua mensagem..." aria-label="Nova mensagem"/>
-        <button className="cs-button cs-button-primary" disabled={sending||!draft.trim()} type="submit">
+        <button className="cs-button cs-button-primary" disabled={sending||blockBusy||!draft.trim()} type="submit">
           {sending?"Enviando...":"Enviar"} <Icon name="arrow" size={16}/>
         </button>
       </form>}

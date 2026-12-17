@@ -1,0 +1,2 @@
+-- Applied migration is now tracked in supabase/migrations/20261217112400_mandafazer_user_contact_blocking.sql.
+-- Do not execute this old documentation file.

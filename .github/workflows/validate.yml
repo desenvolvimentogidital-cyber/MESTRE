@@ -24,6 +24,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verificar codigo
         run: npm run lint
+      - name: Testar destinos e origem das operações de autenticação
+        run: node --experimental-strip-types scripts/test-security-navigation.mjs
       - name: Testar senhas vazadas sem conexão externa
         run: node --no-warnings --experimental-strip-types scripts/test-password-breach.mjs
       - name: Auditar acoes e destinos dos controles
@@ -45,11 +47,21 @@ jobs:
             fi
             sleep 1
           done
-          for route in / /acesso /inicio /instalar /profissionais /oportunidades /privacidade /termos /suporte /oportunidades/00000000-0000-0000-0000-000000000000; do
+          for route in / /acesso /inicio /instalar /profissionais /oportunidades /privacidade /termos /suporte /excluir-conta /oportunidades/00000000-0000-0000-0000-000000000000; do
             status=$(curl --max-redirs 0 -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$route")
             echo "$route status: $status"
             test "$status" = "200"
           done
+          curl -fsS http://127.0.0.1:3000/excluir-conta | grep -o 'Solicitar exclusão da conta MandaFazer' >/dev/null
+          dal_status=$(curl -s -o /tmp/mf-assetlinks.json -w '%{http_code}' http://127.0.0.1:3000/.well-known/assetlinks.json)
+          test "$dal_status" = "503"
+          node -e 'if(JSON.parse(require("fs").readFileSync("/tmp/mf-assetlinks.json","utf8")).length!==0)process.exit(1)'
+          for route in /api/auth/registrar /api/conta/redefinir-senha /auth/signout; do
+            status=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H 'Origin: https://external.invalid' -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:3000$route")
+            test "$status" = "403"
+          done
+          curl -sI http://127.0.0.1:3000/ | tr -d '\r' | grep -i '^x-content-type-options: nosniff$'
+          curl -sI http://127.0.0.1:3000/ | tr -d '\r' | grep -i '^x-frame-options: DENY$'
           # Chosen concept 1: mobile home visible from both / and /inicio.
           curl -fsS http://127.0.0.1:3000/ -o /tmp/mandafazer-one-home.html
           curl -fsS http://127.0.0.1:3000/inicio -o /tmp/mandafazer-one-explore.html
@@ -320,4 +332,3 @@ jobs:
             echo "$protected_route status: $protected"
             test "$protected" = "307"
           done
-

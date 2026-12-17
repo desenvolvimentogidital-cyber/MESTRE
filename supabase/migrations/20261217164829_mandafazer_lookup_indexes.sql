@@ -1,0 +1,12 @@
+create index if not exists mf_admin_codes_claimed_idx on private.admin_activation_codes(claimed_by);
+create index if not exists mf_jobs_notification_idx on public.mf_push_jobs(notification_id);
+create index if not exists mf_notifications_conversation_idx on public.notifications(conversation_id);
+create index if not exists mf_notifications_request_idx on public.notifications(request_id);
+create index if not exists mf_reports_resolved_idx on public.reports(resolved_by);
+create index if not exists mf_reports_review_idx on public.reports(review_id);
+create index if not exists mf_legal_updated_idx on public.site_legal_settings(updated_by);
+create index if not exists mf_tickets_requester_idx on public.support_tickets(requester_id);
+create index if not exists mf_tickets_resolved_idx on public.support_tickets(resolved_by);
+create index if not exists mf_blocks_blocked_idx on public.user_blocks(blocked_id);
+create index if not exists mf_verifications_reviewed_idx on public.verification_requests(reviewed_by);
+create index if not exists mf_request_attachment_storage_idx on public.request_attachments(storage_path);

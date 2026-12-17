@@ -3,7 +3,7 @@ import {AppFrame} from "@/components/conectaserv-ui";
 import {PublicOperator} from "@/components/public-operator";
 
 export const metadata={title:"Política de Privacidade | MandaFazer",description:"Entenda como o MandaFazer trata dados pessoais de clientes e profissionais."};
-const updated="11 de dezembro de 2026";
+const updated="17 de dezembro de 2026";
 export default function PrivacyPage(){
   return <AppFrame active="perfil" title="Política de Privacidade">
     <article className="cs-card mf-legal-content">
@@ -14,7 +14,7 @@ export default function PrivacyPage(){
       <h2>1. Quem opera a plataforma e como entrar em contato</h2>
       <p>A plataforma utiliza o nome comercial <strong>MandaFazer</strong>. Os dados do responsável pela operação e seu contato oficial são publicados abaixo quando cadastrados pela administração.</p><PublicOperator/>
       <h2>2. Quais dados são tratados</h2>
-      <p>Dados informados no cadastro, como nome, e-mail, tipo de conta e, quando aplicável, telefone e informações de perfil profissional; áreas de atuação, cidade e estado; informações que você publica em pedidos, propostas, avaliações e denúncias; mensagens trocadas com outros participantes; além de dados técnicos necessários à autenticação e à segurança da aplicação.</p>
+      <p>Dados informados no cadastro, como nome, e-mail, tipo de conta e, quando aplicável, telefone e informações de perfil profissional; áreas de atuação, cidade e estado; informações que você publica em pedidos, propostas, avaliações e denúncias; mensagens trocadas com outros participantes; além de dados técnicos necessários à autenticação e à segurança da aplicação. Anexos opcionais dos pedidos podem incluir fotos ou PDFs, acessíveis conforme as permissões do pedido. Imagens de divulgação do perfil profissional são públicas. Não envie dados pessoais sensíveis ou documentos de identificação nos anexos.</p>
       <h2>3. Finalidades do tratamento</h2>
       <p>Permitir cadastro, autenticação, localização de profissionais por categoria, publicação de pedidos, envio e aceite de propostas, conversas privadas entre participantes, avaliações, avisos dentro do aplicativo, suporte, prevenção de fraudes, verificação manual de perfis e investigação de denúncias.</p>
       <p>Para acompanhar campanhas comerciais, registramos eventos de exibição e clique de contas autenticadas usando um identificador derivado por conta, campanha e dia. O painel do profissional mostra apenas totais, não identifica visitantes. Os identificadores diários são mantidos por até 90 dias e depois substituídos por totais agregados por campanha, preservando o histórico. O acesso sem login continua disponível e não entra nessa contagem.</p>
@@ -29,7 +29,7 @@ export default function PrivacyPage(){
       <p>Os registros são mantidos pelo período necessário às finalidades indicadas e, quando aplicável, por prazos de conservação impostos ou permitidos pela legislação. Utilizamos autenticação, controle de acesso por perfil, restrições no banco e medidas de monitoramento. Nenhum sistema pode garantir risco zero.</p>
       <h2>8. Direitos do titular</h2>
       <p>Você pode solicitar informações sobre tratamento, confirmação, acesso, correção, anonimização ou eliminação quando cabível, portabilidade nas condições aplicáveis, informações de compartilhamento, oposição e revisão de decisões automatizadas quando previstas. Algumas solicitações exigem verificação de identidade antes de fornecer ou alterar dados.</p>
-      <p>Para solicitar acesso, correção, exclusão ou informações, abra <Link href="/suporte">o canal de privacidade</Link>, selecione <strong>Privacidade e dados pessoais</strong> e guarde o protocolo fornecido. A solicitação será analisada conforme os prazos legais.</p>
+      <p>Para solicitar a exclusão da conta, acesse <Link href="/excluir-conta">Solicitar exclusão da conta MandaFazer</Link>. Para solicitar acesso, correção ou informações, abra <Link href="/suporte">o canal de privacidade</Link>, selecione <strong>Privacidade e dados pessoais</strong> e guarde o protocolo fornecido. A solicitação será analisada conforme os prazos legais.</p>
       <h2>9. Crianças e adolescentes</h2>
       <p>A plataforma não foi projetada para cadastro autônomo de menores de idade. Caso identifique uso irregular ou conteúdo que afete crianças e adolescentes, comunique pelo canal de suporte.</p>
       <h2>10. Atualizações</h2>

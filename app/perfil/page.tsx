@@ -78,6 +78,7 @@ export default async function ProfilePage(){
         <Link className="cs-menu-link" href="/denuncias">
           <Icon name="shield"/><span>Minhas denúncias</span><Icon name="chevron"/>
         </Link>
+        <Link className="cs-menu-link" href="/excluir-conta"><Icon name="shield"/><span>Solicitar exclusão da conta</span><Icon name="chevron"/></Link>
         <div className="cs-menu-link">
           <form action="/auth/signout" method="post">
             <button type="submit"><Icon name="logout"/><span>Sair da conta</span></button>
