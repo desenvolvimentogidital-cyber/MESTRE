@@ -29,7 +29,7 @@ export default function PrivacyPage(){
       <p>Os registros são mantidos pelo período necessário às finalidades indicadas e, quando aplicável, por prazos de conservação impostos ou permitidos pela legislação. Utilizamos autenticação, controle de acesso por perfil, restrições no banco e medidas de monitoramento. Nenhum sistema pode garantir risco zero.</p>
       <h2>8. Direitos do titular</h2>
       <p>Você pode solicitar informações sobre tratamento, confirmação, acesso, correção, anonimização ou eliminação quando cabível, portabilidade nas condições aplicáveis, informações de compartilhamento, oposição e revisão de decisões automatizadas quando previstas. Algumas solicitações exigem verificação de identidade antes de fornecer ou alterar dados.</p>
-      <p>Para solicitar acesso, correção, exclusão ou informações, abra <Link href="/suporte">o canal de privacidade</Link>, selecione <strong>Privacidade e dados pessoais</strong> e guarde o protocolo fornecido. A solicitação será analisada conforme os prazos legais.</p>
+      <p>Para solicitar a exclusão da conta, acesse <Link href="/excluir-conta">Solicitar exclusão da conta MandaFazer</Link>. Para solicitar acesso, correção ou informações, abra <Link href="/suporte">o canal de privacidade</Link>, selecione <strong>Privacidade e dados pessoais</strong> e guarde o protocolo fornecido. A solicitação será analisada conforme os prazos legais.</p>
       <h2>9. Crianças e adolescentes</h2>
       <p>A plataforma não foi projetada para cadastro autônomo de menores de idade. Caso identifique uso irregular ou conteúdo que afete crianças e adolescentes, comunique pelo canal de suporte.</p>
       <h2>10. Atualizações</h2>
