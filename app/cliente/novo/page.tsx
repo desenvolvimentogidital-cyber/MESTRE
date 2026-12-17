@@ -9,6 +9,8 @@ type Category = { id: string; name: string };
 
 const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const maxFileSize = 15 * 1024 * 1024;
+const maxFiles = 5;
+const maxTotalSize = 40 * 1024 * 1024;
 
 export default function NewClientRequestPage() {
   const router = useRouter();
@@ -47,6 +49,9 @@ export default function NewClientRequestPage() {
   }, []);
 
   function validateFiles(selected: File[]) {
+    if (selected.length > maxFiles) return "Selecione até 5 arquivos por pedido.";
+    if (selected.some(file => file.size === 0)) return "Não envie arquivos vazios.";
+    if (selected.reduce((total,file)=>total+file.size,0)>maxTotalSize) return "Os anexos podem ter até 40 MB no total.";
     if (selected.some(file => !allowedTypes.includes(file.type))) return "Envie somente imagens JPG, PNG, WebP ou arquivos PDF.";
     if (selected.some(file => file.size > maxFileSize)) return "Cada arquivo pode ter no máximo 15 MB.";
     return "";
@@ -62,56 +67,66 @@ export default function NewClientRequestPage() {
       return;
     }
 
+    if (busy) return;
     setBusy(true);
     const supabase = createClient();
     const uploadedPaths: string[] = [];
     let requestId = "";
+    let draftCreated = false;
+    let publicationAttempted = false;
     try {
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) throw new Error("Sua sessão expirou. Entre novamente.");
-
       requestId = crypto.randomUUID();
+      // Keep the request private until files and their references are ready.
+      const { error: requestError } = await supabase.from("service_requests").insert({
+        id: requestId, client_id: user.id, category_id: categoryId,
+        title: title.trim(), description: description.trim(), city: city.trim(),
+        state: state.trim().toUpperCase(), neighborhood: neighborhood.trim() || null,
+        budget_min: budgetMin ? Number(budgetMin) : null,
+        budget_max: budgetMax ? Number(budgetMax) : null, status: "draft",
+      });
+      if (requestError) throw new Error("Não foi possível preparar o pedido.");
+      draftCreated = true;
       for (const file of files) {
         const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
         const path = `${user.id}/${requestId}/${crypto.randomUUID()}-${safeName}`;
         const { error: uploadError } = await supabase.storage.from("request-files").upload(path, file, {
-          contentType: file.type,
-          upsert: false,
+          contentType: file.type, upsert: false,
         });
-        if (uploadError) throw new Error(`Falha ao enviar ${file.name}: ${uploadError.message}`);
+        if (uploadError) throw new Error(`Falha ao enviar ${file.name}.`);
         uploadedPaths.push(path);
       }
-
-      const { error: requestError } = await supabase.from("service_requests").insert({
-        id: requestId,
-        client_id: user.id,
-        category_id: categoryId,
-        title: title.trim(),
-        description: description.trim(),
-        city: city.trim(),
-        state: state.trim().toUpperCase(),
-        neighborhood: neighborhood.trim() || null,
-        budget_min: budgetMin ? Number(budgetMin) : null,
-        budget_max: budgetMax ? Number(budgetMax) : null,
-        status: "published",
-      });
-      if (requestError) throw requestError;
-
       if (uploadedPaths.length) {
         const { error: attachmentError } = await supabase.from("request_attachments").insert(
           uploadedPaths.map(storage_path => ({ request_id: requestId, storage_path }))
         );
-        if (attachmentError) {
-          await supabase.from("service_requests").delete().eq("id", requestId);
-          throw attachmentError;
-        }
+        if (attachmentError) throw new Error("Não foi possível vincular os anexos ao pedido.");
       }
-
+      publicationAttempted = true;
+      const {data:published,error:publishError}=await supabase.rpc("publish_my_service_request",{p_request_id:requestId});
+      if(publishError||published!==true)throw new Error("Não foi possível confirmar a publicação.");
       router.replace("/cliente?criado=1");
       router.refresh();
     } catch (error) {
-      if (uploadedPaths.length) await supabase.storage.from("request-files").remove(uploadedPaths);
-      setMessage(error instanceof Error ? error.message : "Não foi possível publicar seu pedido. Tente novamente.");
+      if(publicationAttempted){
+        // A connection failure can occur after the server commits. Never erase
+        // uploaded files or retry with a new ID until the actual state is known.
+        try{
+          const {data}=await supabase.from("service_requests").select("status").eq("id",requestId).maybeSingle();
+          if(data?.status==="published"){router.replace("/cliente?criado=1");router.refresh();return;}
+        }catch{/* Preserve the draft when network state is uncertain. */}
+        setMessage("Não foi possível confirmar a publicação. Confira seus pedidos antes de tentar novamente; os arquivos foram preservados.");
+        return;
+      }
+      let cleanupFailed=false;
+      if (uploadedPaths.length) {
+        try{const {error:cleanupError}=await supabase.storage.from("request-files").remove(uploadedPaths);cleanupFailed=!!cleanupError;}catch{cleanupFailed=true;}
+      }
+      if (draftCreated && !cleanupFailed) {
+        try{const {error:cleanupError}=await supabase.from("service_requests").delete().eq("id",requestId).eq("status","draft");cleanupFailed=!!cleanupError;}catch{cleanupFailed=true;}
+      }
+      setMessage((error instanceof Error ? error.message : "Não foi possível publicar seu pedido.")+(cleanupFailed?" Confira seus pedidos ou procure o suporte para revisar o rascunho.":" Tente novamente."));
     } finally {
       setBusy(false);
     }
@@ -122,7 +137,7 @@ export default function NewClientRequestPage() {
       <section className="client-form-wrap">
         <div className="eyebrow"><span className="eyebrow-dot" /> NOVO PEDIDO</div>
         <h1>O que você precisa?</h1>
-        <p className="client-form-intro">Descreva o serviço. Seu anúncio será visível publicamente, inclusive para visitantes sem cadastro. Não informe telefone, e-mail, endereço exato ou dados pessoais; o contato acontece dentro do ConectaServ.</p>
+        <p className="client-form-intro">Descreva o serviço. Seu anúncio será visível publicamente, inclusive para visitantes sem cadastro. Não informe telefone, e-mail, endereço exato ou dados pessoais; o contato acontece dentro do MandaFazer. Os anexos podem ser vistos por profissionais autorizados; não envie documentos pessoais ou dados sensíveis.</p>
         <form className="client-request-form" onSubmit={submit}>
           <label>Categoria do serviço
             <select required value={categoryId} onChange={e => setCategoryId(e.target.value)}>
@@ -143,7 +158,7 @@ export default function NewClientRequestPage() {
           </div>
           <label>Fotos ou documentos (opcional)
             <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => setFiles(Array.from(e.target.files ?? []))} />
-            <small>JPG, PNG, WebP ou PDF. Até 15 MB por arquivo.</small>
+            <small>JPG, PNG, WebP ou PDF. Até 5 arquivos, 15 MB por arquivo e 40 MB no total.</small>
           </label>
           {files.length > 0 && <p className="selected-files">{files.length} arquivo(s) selecionado(s)</p>}
           {message && <p className="access-message" role="alert">{message}</p>}

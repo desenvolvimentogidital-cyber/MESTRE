@@ -6,7 +6,7 @@ Status: candidato, não liberado. Não declarar conformidade antes dos testes.
 - Exclusão: /excluir-conta permite iniciar pedido com ou sem login e usa o canal privado existente. O administrador deve verificar titularidade de forma segura, inventariar dados e arquivos, definir retenção legal, revogar sessões, excluir conta Auth e dados associados e confirmar o resultado. Não fechar protocolo como resolvido antes da execução comprovada. Nunca aceitar apenas o endereço fornecido como prova de identidade. Testar em conta descartável antes de liberar.
 - Preencher identidade legal e e-mail real em /admin#configuracoes.
 - Revalidar RLS, privilégios de funções, senhas, recuperação de conta, fila de push e entrega em aparelho.
-- Reconciliar as migrações já presentes em produção e ausentes no Git.
+- Migrações presentes no histórico de produção reconciliadas nesta branch; ainda falta teste de reconstrução do banco vazio.
 - Fixar lockfile e executar análise de dependências.
 - Verificar condições de hospedagem para uso comercial.
 - Para TWA: escolher applicationId definitivo, domínio HTTPS estável, target SDK conforme regra atual do Play Console, assinatura de upload sob controle do proprietário, Digital Asset Links com impressão digital da assinatura do Google Play; testar links, navegação, push, acessibilidade, modo offline, atualização e dispositivos.

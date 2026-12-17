@@ -16,3 +16,10 @@
 - Teste SQL com três identidades sintéticas não persistidas: gatilhos de perfil, criação de pedido como cliente, duas propostas como profissionais, decisão de terceiro negada, aceite único e rejeição da outra proposta, criação de conversa, mensagem e leitura, conclusão e recusa de mensagem após conclusão, cancelamento de pedido novo, remoção em cascata de perfil/pedidos/propostas/conversa/mensagem de conta sintética e preservação dos dois outros perfis. Resultado marketplace_flow_and_synthetic_cascade_passed. Transação revertida, nenhuma conta real excluída.
 - Teste de cascata não valida revogação de tokens, arquivo físico nos buckets profile-media/request-files, retenção legal ou processo de atendimento da solicitação. Esses itens continuam pendentes.
 - Não confundir testes de autorização no banco com teste de autenticação real, entrega de push ou homologação de APK em aparelho.
+
+## Bloco ampliado de homologação
+- Builds web, Android, navegador e diagnóstico do commit 5b5fe6f aprovados: 50103700865, 50103700846, 50103700948 e 50103700864.
+- Migrações 20261217164411 e 20261217164452 aplicadas e verificadas no Supabase. Testes transacionais: prefixo de terceiro negado, prefixo de pedido diferente negado, rascunho invisível para profissional, arquivo inexistente impede publicação, publicação por terceiro negada, publicação idempotente, profissional contratado acessa anexo e cliente terceiro não acessa. Nenhum arquivo físico foi criado no teste; metadados sintéticos revertidos. Teste de upload/download real segue pendente.
+- UI de pedido alterada para criar rascunho, anexar e publicar via RPC; arquivos preservados quando a publicação tem resposta incerta. Limites 5 arquivos/15 MB individual/40 MB total. Aguardam novo CI e teste físico.
+- Recuperadas do histórico do Supabase quatro migrações ausentes, além das duas novas. Não reaplicar migrações já registradas no banco.
+- Storage: request-files privado, profile-media público para divulgação de imagens; nenhuma referência órfã detectada antes das alterações. Exclusão física via Storage API e retenção seguem pendentes.
